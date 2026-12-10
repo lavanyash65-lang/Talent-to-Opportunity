@@ -19,25 +19,58 @@ function App() {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
 
-  // OPEN REGISTRATION PAGE
   if (showRegistration) {
     return (
-      <Registration
-        onBack={() => setShowRegistration(false)}
-      />
+      <Registration onBack={() => setShowRegistration(false)} />
     );
   }
 
-  // LOGIN REDIRECT FUNCTION
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setMessage("");
+    setLoading(true);
 
-    if (role === "individual") {
-      window.location.href = "/user_index.html";
-    } else if (role === "organization") {
-      window.location.href = "/org_index.html";
+    try {
+      const response = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          role
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setMessage(result.message || "Login failed. Please try again.");
+        return;
+      }
+
+      localStorage.setItem("token", result.token);
+      localStorage.setItem("role", result.role);
+
+      if (remember) {
+        localStorage.setItem("rememberedEmail", email);
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
+
+      window.location.href =
+        result.role === "individual"
+          ? "/user_index.html"
+          : "/org_index.html";
+
+    } catch (error) {
+      setMessage("Unable to connect to the server. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -164,8 +197,13 @@ function App() {
               <span className="forgot">Forgot password?</span>
             </div>
 
-            <button type="submit" className="login-button">
-              Sign In <ArrowRight size={18} />
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading ? "Signing In..." : "Sign In"}
+              {!loading && <ArrowRight size={18} />}
             </button>
 
             {message && <p className="status-message">{message}</p>}

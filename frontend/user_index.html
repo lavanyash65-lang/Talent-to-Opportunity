@@ -31,7 +31,7 @@ body {
     color: var(--text);
 }
 
-button, input, select {
+button, input, select, textarea {
     font: inherit;
 }
 
@@ -224,6 +224,11 @@ button {
 
 .btn:hover {
     background: #5815a6;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .btn-outline {
@@ -490,43 +495,262 @@ button {
     padding: 7px;
 }
 
-/* PROFILE */
+/* PROFILE PAGE */
 
-.profile-box {
+#profile {
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+.profile-heading {
+    margin-bottom: 22px;
+}
+
+.profile-heading h1 {
+    font-size: 26px;
+    color: var(--dark);
+    margin-bottom: 7px;
+}
+
+.profile-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.profile-main-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 25px #32145b0a;
+}
+
+.profile-cover {
+    background: linear-gradient(120deg, #35115d, #7621d4, #b77af3);
+    height: 145px;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-cover::after {
+    content: "✦";
+    position: absolute;
+    right: 55px;
+    top: -35px;
+    font-size: 180px;
+    color: #ffffff20;
+}
+
+.profile-identity {
     display: flex;
-    gap: 20px;
     align-items: center;
-    flex-wrap: wrap;
+    gap: 18px;
+    padding: 0 28px 24px;
+    margin-top: -48px;
+    position: relative;
 }
 
 .profile-avatar {
-    width: 90px;
-    height: 90px;
+    width: 105px;
+    height: 105px;
+    border: 5px solid white;
     border-radius: 50%;
-    background: linear-gradient(135deg, #cdaaff, #7621d4);
+    background: linear-gradient(135deg, #d9bdff, #7621d4);
     display: grid;
     place-items: center;
     color: white;
-    font-size: 30px;
-}
-
-.profile-box input,
-.profile-box textarea,
-.profile-box select {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin: 8px 0;
-}
-
-.form-group {
-    margin: 12px 0;
-}
-
-.form-group label {
+    font-size: 32px;
     font-weight: bold;
+    box-shadow: 0 4px 15px #32145b20;
+    flex-shrink: 0;
+}
+
+.profile-identity-info {
+    padding-top: 48px;
+    min-width: 0;
+}
+
+.profile-identity-info h2 {
+    font-size: 22px;
+    color: var(--dark);
+    margin-bottom: 5px;
+}
+
+.profile-identity-info p {
+    color: var(--muted);
     font-size: 13px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.profile-badge {
+    display: inline-block;
+    background: #f0e7ff;
+    color: #7023c2;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.profile-progress {
+    margin: 0 28px 25px;
+    background: #faf8ff;
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.progress-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.progress-top span:last-child {
+    color: var(--purple);
+}
+
+.progress-track {
+    height: 8px;
+    background: #e9e0f5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7621d4, #bb8af5);
+    border-radius: 20px;
+    transition: width .3s;
+}
+
+.profile-form-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 5px 25px #32145b0a;
+}
+
+.profile-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.profile-section-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--purple-light);
+    color: var(--purple);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.profile-section-title h2 {
+    font-size: 18px;
+    color: var(--dark);
+    margin-bottom: 4px;
+}
+
+.profile-section-title p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.profile-form-group {
+    margin-bottom: 19px;
+    min-width: 0;
+}
+
+.profile-form-group.full {
+    grid-column: 1 / -1;
+}
+
+.profile-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #35244d;
+    margin-bottom: 9px;
+}
+
+.profile-form-group input,
+.profile-form-group textarea,
+.profile-form-group select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #e4d9f2;
+    background: #fcfaff;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+    color: var(--text);
+    transition: .2s;
+}
+
+.profile-form-group input:focus,
+.profile-form-group textarea:focus,
+.profile-form-group select:focus {
+    border-color: var(--purple);
+    background: white;
+    box-shadow: 0 0 0 3px #7621d414;
+}
+
+.profile-form-group textarea {
+    resize: vertical;
+    line-height: 1.6;
+    min-height: 120px;
+}
+
+.profile-hint {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+.profile-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    margin-top: 8px;
+}
+
+.profile-reset {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-weight: bold;
+}
+
+.profile-reset:hover {
+    background: #f7f2ff;
+}
+
+.profile-save {
+    padding: 11px 22px;
 }
 
 /* APPLICATIONS */
@@ -613,9 +837,11 @@ button {
     .opportunities {
         grid-template-columns: repeat(2, 1fr);
     }
+
     .stats {
         grid-template-columns: repeat(2, 1fr);
     }
+
     .grid {
         grid-template-columns: 1fr;
     }
@@ -627,36 +853,84 @@ button {
         height: auto;
         position: relative;
     }
+
     .dashboard {
         display: block;
     }
+
     .main {
         width: 100%;
         margin: 0;
     }
+
     .menu {
         display: flex;
         flex-wrap: wrap;
     }
+
     .menu a {
         padding: 8px;
         font-size: 12px;
     }
+
     .opportunities {
         grid-template-columns: 1fr;
     }
+
     .portfolio {
         grid-template-columns: repeat(2, 1fr);
     }
+
     .hero-art {
         display: none;
     }
+
     .content {
         padding: 12px;
     }
+
     .topbar {
         padding: 12px;
         height: auto;
+        flex-wrap: wrap;
+    }
+
+    .top-actions {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .profile-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .profile-form-card {
+        padding: 18px;
+    }
+
+    .profile-identity {
+        padding-left: 17px;
+        padding-right: 17px;
+        gap: 12px;
+    }
+
+    .profile-avatar {
+        width: 82px;
+        height: 82px;
+        font-size: 25px;
+    }
+
+    .profile-identity-info h2 {
+        font-size: 18px;
+    }
+
+    .profile-progress {
+        margin-left: 17px;
+        margin-right: 17px;
+    }
+
+    .profile-form-actions {
         flex-wrap: wrap;
     }
 }
@@ -666,8 +940,6 @@ button {
 <body>
 
 <div class="dashboard">
-
-<!-- SIDEBAR -->
 
 <aside class="sidebar">
     <div class="brand"><span>✦</span> Creatup</div>
@@ -686,8 +958,6 @@ button {
     </nav>
 </aside>
 
-<!-- MAIN CONTENT -->
-
 <main class="main">
 
 <header class="topbar">
@@ -698,8 +968,9 @@ button {
 
     <div class="top-actions">
         <button class="icon-btn" onclick="showNotifications()">♧<span class="notification-dot"></span></button>
-        <div class="avatar">LS</div>
-        <strong>Lavanya SH</strong>
+        <div class="avatar" id="topAvatar">LS</div>
+        <strong id="topName">Loading...</strong>
+        <button class="btn" onclick="logout()">Logout</button>
     </div>
 </header>
 
@@ -710,7 +981,7 @@ button {
 <section class="page active" id="overview">
 
 <div class="hero">
-    <h1>Hello, Lavanya! 👋</h1>
+    <h1 id="welcomeHeading">Hello! 👋</h1>
     <p>Showcase your creativity, find opportunities,<br>
     and get hired by top organizations.</p>
 
@@ -788,55 +1059,108 @@ button {
 <!-- PROFILE -->
 
 <section class="page" id="profile">
-<div class="panel">
-    <div class="panel-header"><h2>My Profile</h2></div>
 
-    <div class="profile-box">
-        <div class="profile-avatar">LS</div>
-        <div>
-            <h2>Lavanya SH</h2>
-            <p>Creative Professional | Photographer</p>
-            <p>📍 Bengaluru, India</p>
-        </div>
+    <div class="profile-heading">
+        <h1>My Profile</h1>
+        <p>Manage your personal information and showcase your creative identity.</p>
     </div>
 
-    <form id="profileForm">
-        <div class="form-group">
-            <label>Full Name</label>
-            <input value="Lavanya SH" id="name">
+    <div class="profile-main-card">
+
+        <div class="profile-cover"></div>
+
+        <div class="profile-identity">
+            <div class="profile-avatar" id="profileAvatar">LS</div>
+
+            <div class="profile-identity-info">
+                <h2 id="profileDisplayName">Loading...</h2>
+                <p id="profileDisplayTitle">Creative Professional</p>
+                <p id="profileDisplayEmail"></p>
+                <span class="profile-badge">✦ Individual Account</span>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label>Professional Title</label>
-            <input value="Photographer & Creative Artist" id="title">
+        <div class="profile-progress">
+            <div class="progress-top">
+                <span>Profile completion</span>
+                <span id="profileProgressText">0%</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="profileProgressFill"></div>
+            </div>
+
+            <p class="profile-hint">Complete your details to build a stronger professional profile.</p>
         </div>
 
-        <div class="form-group">
-            <label>About Me</label>
-            <textarea id="bio" rows="4">Passionate creative professional interested in photography, videography and visual storytelling.</textarea>
+    </div>
+
+    <div class="profile-form-card">
+
+        <div class="profile-section-title">
+            <div class="profile-section-icon">♙</div>
+            <div>
+                <h2>Personal Information</h2>
+                <p>Update your basic account information.</p>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label>Skills</label>
-            <input value="Photography, Editing, Videography" id="skills">
-        </div>
+        <form id="profileForm">
 
-        <div class="form-group">
-            <label>Category</label>
-            <select id="category">
-                <option>Photography</option>
-                <option>Videography</option>
-                <option>Music</option>
-                <option>Graphic Design</option>
-                <option>Marketing</option>
-                <option>Advertising</option>
-                <option>Entertainment</option>
-            </select>
-        </div>
+            <div class="profile-form-grid">
 
-        <button class="btn" type="submit">Save Profile</button>
-    </form>
-</div>
+                <div class="profile-form-group">
+                    <label for="name">Full Name *</label>
+                    <input id="name" type="text" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="email">Email Address *</label>
+                    <input id="email" type="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="title">Professional Title</label>
+                    <input id="title" type="text" placeholder="e.g. Photographer, Designer">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="category">Professional Category</label>
+                    <select id="category">
+                        <option value="">Select your category</option>
+                        <option value="Photography">Photography</option>
+                        <option value="Videography">Videography</option>
+                        <option value="Music">Music</option>
+                        <option value="Graphic Design">Graphic Design</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Advertising">Advertising</option>
+                        <option value="Entertainment">Entertainment</option>
+                    </select>
+                </div>
+
+                <div class="profile-form-group full">
+                    <label for="bio">About Me</label>
+                    <textarea id="bio" rows="4" placeholder="Tell organizations about yourself, your interests and your creative journey."></textarea>
+                    <p class="profile-hint">Write a short introduction about your experience and interests.</p>
+                </div>
+
+                <div class="profile-form-group full">
+                    <label for="skills">Skills</label>
+                    <input id="skills" type="text" placeholder="Photography, Editing, Videography">
+                    <p class="profile-hint">Separate each skill using a comma.</p>
+                </div>
+
+            </div>
+
+            <div class="profile-form-actions">
+                <button class="profile-reset" type="button" onclick="resetProfileForm()">Reset</button>
+                <button class="btn profile-save" type="submit">✓ Save Changes</button>
+            </div>
+
+        </form>
+
+    </div>
+
 </section>
 
 <!-- PORTFOLIO -->
@@ -980,6 +1304,7 @@ let opportunities = [
 
 let applications = [];
 let saved = [];
+
 let portfolio = [
     {title:"Photography Project",icon:"📸"},
     {title:"Creative Design",icon:"🎨"},
@@ -1164,17 +1489,254 @@ document.getElementById("uploadForm").addEventListener("submit",function(e){
     toast("Portfolio work uploaded successfully!");
 });
 
-/* PROFILE */
+/* PROFILE - BACKEND INTEGRATION */
 
-document.getElementById("profileForm").addEventListener("submit",function(e){
+let originalProfile = null;
+
+/* GET INITIALS */
+
+function getInitials(name) {
+    return name
+        .trim()
+        .split(/\s+/)
+        .map(part => part[0])
+        .join("")
+        .substring(0, 2)
+        .toUpperCase();
+}
+
+/* UPDATE PROFILE DISPLAY */
+
+function updateProfileDisplay(profile) {
+    const name = profile.fullName || "User";
+    const email = profile.email || "";
+    const title = profile.professionalTitle || "";
+    const category = profile.category || "";
+    const bio = profile.bio || "";
+    const skills = profile.skills || "";
+
+    const initials = getInitials(name);
+
+    document.getElementById("topName").textContent = name;
+    document.getElementById("topAvatar").textContent = initials;
+
+    document.getElementById("profileAvatar").textContent = initials;
+    document.getElementById("profileDisplayName").textContent = name;
+    document.getElementById("profileDisplayEmail").textContent = email;
+
+    document.getElementById("welcomeHeading").textContent =
+        "Hello, " + name + "! 👋";
+
+    document.getElementById("name").value = name;
+    document.getElementById("email").value = email;
+    document.getElementById("title").value = title;
+    document.getElementById("category").value = category;
+    document.getElementById("bio").value = bio;
+    document.getElementById("skills").value = skills;
+
+    originalProfile = {
+        fullName: name,
+        email: email,
+        professionalTitle: title,
+        category: category,
+        bio: bio,
+        skills: skills
+    };
+
+    updateProfileTitle();
+    updateProfileProgress();
+}
+
+/* PROFILE TITLE */
+
+function updateProfileTitle() {
+    const title = document.getElementById("title").value.trim();
+
+    document.getElementById("profileDisplayTitle").textContent =
+        title || "Creative Professional";
+}
+
+/* PROFILE COMPLETION */
+
+function updateProfileProgress() {
+    const fields = [
+        document.getElementById("name").value.trim(),
+        document.getElementById("email").value.trim(),
+        document.getElementById("title").value.trim(),
+        document.getElementById("bio").value.trim(),
+        document.getElementById("skills").value.trim(),
+        document.getElementById("category").value
+    ];
+
+    const completed = fields.filter(Boolean).length;
+    const percentage = Math.round((completed / fields.length) * 100);
+
+    document.getElementById("profileProgressText").textContent =
+        percentage + "%";
+
+    document.getElementById("profileProgressFill").style.width =
+        percentage + "%";
+}
+
+/* PROFILE FIELD EVENTS */
+
+["name", "email", "title", "bio", "skills", "category"].forEach(id => {
+    const field = document.getElementById(id);
+
+    field.addEventListener("input", () => {
+        updateProfileProgress();
+
+        if (id === "title") {
+            updateProfileTitle();
+        }
+    });
+
+    field.addEventListener("change", () => {
+        updateProfileProgress();
+
+        if (id === "title") {
+            updateProfileTitle();
+        }
+    });
+});
+
+/* RESET PROFILE FORM */
+
+function resetProfileForm() {
+    if (!originalProfile) {
+        toast("Profile data is not loaded yet.");
+        return;
+    }
+
+    document.getElementById("name").value = originalProfile.fullName;
+    document.getElementById("email").value = originalProfile.email;
+    document.getElementById("title").value = originalProfile.professionalTitle;
+    document.getElementById("category").value = originalProfile.category;
+    document.getElementById("bio").value = originalProfile.bio;
+    document.getElementById("skills").value = originalProfile.skills;
+
+    updateProfileTitle();
+    updateProfileProgress();
+
+    toast("Changes have been reset.");
+}
+
+/* LOAD PROFILE FROM MONGODB */
+
+async function loadProfile() {
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+
+    if (!token || role !== "individual") {
+        localStorage.removeItem("token");
+        localStorage.removeItem("role");
+        window.location.replace("./index.html");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/auth/profile",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load profile");
+        }
+
+        updateProfileDisplay(data.profile);
+
+    } catch (error) {
+        toast(error.message || "Unable to load profile");
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("role");
+
+        setTimeout(() => {
+            window.location.replace("./index.html");
+        }, 1500);
+    }
+}
+
+/* SAVE PROFILE TO MONGODB */
+
+document.getElementById("profileForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    let name = document.getElementById("name").value;
-    document.querySelector(".top-actions strong").textContent = name;
-    document.querySelector(".hero h1").textContent = "Hello, "+name+"! 👋";
+    const token = localStorage.getItem("token");
 
-    toast("Profile updated successfully!");
+    if (!token) {
+        toast("Please login again.");
+        window.location.replace("./index.html");
+        return;
+    }
+
+    const updates = {
+        fullName: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        professionalTitle: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        bio: document.getElementById("bio").value.trim(),
+        skills: document.getElementById("skills").value.trim()
+    };
+
+    if (!updates.fullName || !updates.email) {
+        toast("Please enter your name and email.");
+        return;
+    }
+
+    const saveButton = this.querySelector('button[type="submit"]');
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/auth/profile",
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify(updates)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Profile update failed");
+        }
+
+        updateProfileDisplay(data.profile);
+
+        toast("Profile saved successfully!");
+
+    } catch (error) {
+        toast(error.message || "Unable to save profile");
+
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "✓ Save Changes";
+    }
 });
+
+/* LOGOUT */
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+
+    window.location.replace("./index.html");
+}
 
 /* SEARCH */
 
@@ -1210,7 +1772,7 @@ function toast(message) {
 
     setTimeout(() => {
         t.style.display = "none";
-    },2500);
+    }, 2500);
 }
 
 /* INITIALIZE */
@@ -1218,6 +1780,7 @@ function toast(message) {
 renderRecommended();
 renderPortfolio();
 renderOpportunities();
+loadProfile();
 
 </script>
 
