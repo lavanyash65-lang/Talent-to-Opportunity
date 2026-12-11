@@ -1,5 +1,6 @@
 
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 const {
@@ -10,6 +11,7 @@ const {
 
 const User = require("../models/User");
 const Organization = require("../models/Organization");
+const Opportunity = require("../models/Opportunity");
 const authMiddleware = require("../middleware/authMiddleware");
 
 const isValidEmail = (email) => {
@@ -60,6 +62,9 @@ router.put("/profile", authMiddleware, async (req, res) => {
             fullName,
             organizationName,
             industry,
+            location,
+            about,
+            website,
             email,
             professionalTitle,
             category,
@@ -70,8 +75,13 @@ router.put("/profile", authMiddleware, async (req, res) => {
         const updates = {};
 
         if (req.user.role === "individual") {
-
-            if (organizationName !== undefined || industry !== undefined) {
+            if (
+                organizationName !== undefined ||
+                industry !== undefined ||
+                location !== undefined ||
+                website !== undefined ||
+                about !== undefined
+            ) {
                 return res.status(400).json({
                     message: "Invalid fields for individual profile"
                 });
@@ -144,7 +154,6 @@ router.put("/profile", authMiddleware, async (req, res) => {
             }
 
         } else if (req.user.role === "organization") {
-
             if (
                 fullName !== undefined ||
                 professionalTitle !== undefined ||
@@ -183,6 +192,45 @@ router.put("/profile", authMiddleware, async (req, res) => {
                 }
 
                 updates.industry = industry.trim();
+            }
+
+            if (location !== undefined) {
+                if (
+                    typeof location !== "string" ||
+                    location.trim().length > 150
+                ) {
+                    return res.status(400).json({
+                        message: "Location cannot exceed 150 characters"
+                    });
+                }
+
+                updates.location = location.trim();
+            }
+
+            if (about !== undefined) {
+                if (
+                    typeof about !== "string" ||
+                    about.length > 1000
+                ) {
+                    return res.status(400).json({
+                        message: "About cannot exceed 1000 characters"
+                    });
+                }
+
+                updates.about = about.trim();
+            }
+
+            if (website !== undefined) {
+                if (
+                    typeof website !== "string" ||
+                    website.trim().length > 200
+                ) {
+                    return res.status(400).json({
+                        message: "Website cannot exceed 200 characters"
+                    });
+                }
+
+                updates.website = website.trim();
             }
 
         } else {
@@ -232,11 +280,6 @@ router.put("/profile", authMiddleware, async (req, res) => {
             });
         }
 
-        // DEBUGGING
-        console.log("PROFILE UPDATE REQUEST:", updates);
-        console.log("USER ID:", req.user.id);
-        console.log("USER ROLE:", req.user.role);
-
         const Model = req.user.role === "individual" ? User : Organization;
 
         const updatedAccount = await Model.findByIdAndUpdate(
@@ -247,8 +290,6 @@ router.put("/profile", authMiddleware, async (req, res) => {
                 runValidators: true
             }
         ).select("-password");
-
-        console.log("UPDATED ACCOUNT FROM DATABASE:", updatedAccount);
 
         if (!updatedAccount) {
             return res.status(404).json({
@@ -279,6 +320,152 @@ router.put("/profile", authMiddleware, async (req, res) => {
         return res.status(500).json({
             message: "Server error while updating profile",
             error: error.message
+        });
+    }
+});
+
+// GET SAVED AND APPLIED OPPORTUNITIES
+router.get("/activity", authMiddleware, async (req, res) => {
+    try {
+        if (req.user.role !== "individual") {
+            return res.status(403).json({
+                message: "Individuals only"
+            });
+        }
+
+        const user = await User.findById(req.user.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.json({
+            saved: user.savedOpportunities.map(id => id.toString()),
+            applied: user.appliedOpportunities.map(id => id.toString())
+        });
+
+    } catch (error) {
+        console.error("ACTIVITY LOAD ERROR:", error);
+
+        return res.status(500).json({
+            message: "Unable to load activity"
+        });
+    }
+});
+
+// SAVE OR UNSAVE OPPORTUNITY
+router.post("/activity/save", authMiddleware, async (req, res) => {
+    try {
+        if (req.user.role !== "individual") {
+            return res.status(403).json({
+                message: "Individuals only"
+            });
+        }
+
+        const { opportunityId, saved } = req.body;
+
+        if (
+            !mongoose.isValidObjectId(opportunityId) ||
+            typeof saved !== "boolean"
+        ) {
+            return res.status(400).json({
+                message: "Invalid request"
+            });
+        }
+
+        const opportunity = await Opportunity.findById(opportunityId);
+
+        if (!opportunity) {
+            return res.status(404).json({
+                message: "Opportunity not found"
+            });
+        }
+
+        await User.findByIdAndUpdate(
+            req.user.id,
+            saved
+                ? { $addToSet: { savedOpportunities: opportunityId } }
+                : { $pull: { savedOpportunities: opportunityId } }
+        );
+
+        return res.json({
+            message: saved
+                ? "Opportunity saved"
+                : "Opportunity removed"
+        });
+
+    } catch (error) {
+        console.error("SAVE OPPORTUNITY ERROR:", error);
+
+        return res.status(500).json({
+            message: "Unable to update saved opportunities"
+        });
+    }
+});
+
+// APPLY FOR OPPORTUNITY
+router.post("/activity/apply", authMiddleware, async (req, res) => {
+    try {
+        if (req.user.role !== "individual") {
+            return res.status(403).json({
+                message: "Individuals only"
+            });
+        }
+
+        const { opportunityId } = req.body;
+
+        if (!mongoose.isValidObjectId(opportunityId)) {
+            return res.status(400).json({
+                message: "Invalid opportunity ID"
+            });
+        }
+
+        const opportunity = await Opportunity.findOne({
+            _id: opportunityId,
+            status: "Active",
+            deadline: {
+                $gte: new Date(new Date().setHours(0, 0, 0, 0))
+            }
+        });
+
+        if (!opportunity) {
+            return res.status(404).json({
+                message: "Opportunity is no longer available"
+            });
+        }
+
+        const user = await User.findById(req.user.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        if (
+            user.appliedOpportunities.some(
+                id => id.toString() === opportunityId
+            )
+        ) {
+            return res.status(409).json({
+                message: "You have already applied"
+            });
+        }
+
+        user.appliedOpportunities.push(opportunityId);
+        await user.save();
+
+        return res.json({
+            message: "Application submitted successfully"
+        });
+
+    } catch (error) {
+        console.error("APPLY OPPORTUNITY ERROR:", error);
+
+        return res.status(500).json({
+            message: "Unable to submit application"
         });
     }
 });

@@ -54,7 +54,17 @@ const userSchema = new mongoose.Schema(
             type: String,
             trim: true,
             default: "Photography, Editing, Videography"
-        }
+        },
+
+        savedOpportunities: [{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Opportunity"
+        }],
+
+        appliedOpportunities: [{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Opportunity"
+        }]
     },
     {
         timestamps: true

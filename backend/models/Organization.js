@@ -36,6 +36,27 @@ const organizationSchema = new mongoose.Schema(
             type: String,
             required: [true, "Password is required"],
             minlength: [6, "Password must contain at least 6 characters"]
+        },
+
+        location: {
+            type: String,
+            trim: true,
+            maxlength: [150, "Location cannot exceed 150 characters"],
+            default: ""
+        },
+
+        about: {
+            type: String,
+            trim: true,
+            maxlength: [1000, "About cannot exceed 1000 characters"],
+            default: ""
+        },
+
+        website: {
+            type: String,
+            trim: true,
+            maxlength: [200, "Website cannot exceed 200 characters"],
+            default: ""
         }
     },
     {
