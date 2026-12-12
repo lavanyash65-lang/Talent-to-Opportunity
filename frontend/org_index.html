@@ -5,44 +5,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Creatup | Organization Dashboard</title>
-
 <style>
-:root {
-    --purple:#7621d4;
-    --light:#eee5ff;
-    --dark:#190b32;
-    --bg:#f7f5ff;
-    --border:#e7def5;
-    --muted:#746b85;
-    --green:#16a34a;
-}
+:root{--purple:#7621d4;--light:#eee5ff;--dark:#190b32;--bg:#f7f5ff;--border:#e7def5;--muted:#746b85;--green:#16a34a}
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#eeeaf7;color:#18122d}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-
 .dashboard{display:flex;min-height:100vh}
-.sidebar{
-    width:230px;background:linear-gradient(180deg,#170b2d,#32145b);
-    color:white;padding:25px 15px;position:fixed;height:100vh;overflow-y:auto
-}
+.sidebar{width:230px;background:linear-gradient(180deg,#170b2d,#32145b);color:white;padding:25px 15px;position:fixed;height:100vh;overflow-y:auto}
 .brand{text-align:center;font-size:28px;font-weight:bold;margin-bottom:5px}
 .brand span{color:#bd8cff}
 .subtitle{text-align:center;font-size:11px;color:#d7c9f3;margin-bottom:30px}
-.menu a{
-    display:flex;align-items:center;gap:12px;padding:13px;
-    color:#e8defa;text-decoration:none;border-radius:10px;
-    margin-bottom:7px;cursor:pointer
-}
+.menu a{display:flex;align-items:center;gap:12px;padding:13px;color:#e8defa;text-decoration:none;border-radius:10px;margin-bottom:7px;cursor:pointer}
 .menu a:hover,.menu a.active{background:#7621d4;color:white}
 .count{margin-left:auto;background:#a43cff;padding:3px 7px;border-radius:20px;font-size:11px}
-
 .main{margin-left:230px;width:calc(100% - 230px)}
-.topbar{
-    height:65px;display:flex;align-items:center;padding:0 25px;
-    gap:20px;background:white;border-bottom:1px solid var(--border);
-    position:sticky;top:0;z-index:10
-}
+.topbar{height:65px;display:flex;align-items:center;padding:0 25px;gap:20px;background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .search-box{flex:1;max-width:550px;display:flex;gap:10px;background:#f0eaff;padding:12px 15px;border-radius:10px}
 .search-box input{background:transparent;border:none;outline:none;width:100%}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
@@ -50,39 +28,30 @@ button{cursor:pointer}
 .content{padding:22px}
 .page{display:none}
 .page.active{display:block}
-
-.hero{
-    background:linear-gradient(110deg,#eadcff,#c99afa);
-    border-radius:17px;padding:25px;margin-bottom:20px
-}
+.hero{background:linear-gradient(110deg,#eadcff,#c99afa);border-radius:17px;padding:25px;margin-bottom:20px}
 .hero h1{font-size:26px;margin-bottom:8px}
 .hero p{margin-bottom:18px;line-height:1.6}
 .btn{background:var(--purple);color:white;border:none;padding:11px 17px;border-radius:9px;font-weight:bold}
 .btn:hover{background:#5815a6}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .outline{background:white;color:var(--purple);border:1px solid var(--purple)}
-
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
 .stat{background:white;border:1px solid var(--border);border-radius:14px;padding:18px}
 .stat small{color:var(--muted);display:block;margin-bottom:7px}
 .stat strong{font-size:25px}
 .stat-icon{font-size:22px;color:var(--purple);margin-bottom:8px}
 .green{color:var(--green);font-size:12px}
-
 .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
 .panel{background:white;border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:18px}
 .panel-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
 .panel-header h2{font-size:18px}
 .link{color:var(--purple);cursor:pointer;font-weight:bold;font-size:12px}
-
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-group{margin-bottom:13px}
 .form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
-.form-group input,.form-group select,.form-group textarea{
-    width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:white
-}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:white}
 .form-group textarea{resize:vertical}
 .full{grid-column:1/-1}
-
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:600px}
 th,td{text-align:left;padding:13px;border-bottom:1px solid #eee;font-size:13px}
@@ -92,61 +61,32 @@ th{background:#f7f3ff;color:#5b4778}
 .status.Hired{background:#dbeafe;color:#1d4ed8}
 .status.Rejected{background:#fee2e2;color:#b91c1c}
 .status.Under-Review{background:#fef3c7;color:#92400e}
-
 .small-btn{padding:7px 10px;border:1px solid var(--purple);color:var(--purple);background:white;border-radius:7px;margin:2px;font-size:12px}
 .small-btn:hover{background:var(--purple);color:white}
-
 .talent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
 .talent-card{border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
 .talent-avatar{width:65px;height:65px;border-radius:50%;background:linear-gradient(135deg,#cdaaff,#7621d4);color:white;display:grid;place-items:center;font-size:22px;margin:0 auto 10px}
 .talent-card h3{font-size:15px;margin-bottom:5px}
 .talent-card p{font-size:12px;color:var(--muted);margin:7px 0}
 .tag{display:inline-block;background:var(--light);color:#6824a9;border-radius:20px;padding:5px 9px;font-size:11px;margin:3px}
-
 .activity{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eee;font-size:13px}
 .activity:last-child{border:none}
-.activity-icon{width:38px;height:38px;border-radius:50%;background:var(--light);display:grid;place-items:center;color:var(--purple);flex-shrink:0}
-.activity small{display:block;color:var(--muted);margin-top:5px}
-
 .bar{height:10px;background:#eee;border-radius:10px;margin:10px 0 18px;overflow:hidden}
 .bar div{height:100%;background:linear-gradient(90deg,#7621d4,#b78aff);border-radius:10px}
-
 .modal{position:fixed;inset:0;background:#16082b88;display:none;align-items:center;justify-content:center;z-index:100;padding:15px}
 .modal.show{display:flex}
 .modal-content{background:white;padding:25px;border-radius:16px;width:100%;max-width:500px;max-height:90vh;overflow:auto}
-.modal-content h2{margin-bottom:15px}
 .close{float:right;background:none;border:none;font-size:22px}
 .toast{position:fixed;bottom:25px;right:25px;background:#24103f;color:white;padding:14px 20px;border-radius:10px;display:none;z-index:200}
-
-@media(max-width:1100px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.grid{grid-template-columns:1fr}
-.talent-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:700px){
-.sidebar{width:100%;height:auto;position:relative}
-.dashboard{display:block}
-.main{width:100%;margin:0}
-.menu{display:flex;flex-wrap:wrap}
-.menu a{padding:8px;font-size:12px}
-.topbar{height:auto;padding:12px;flex-wrap:wrap}
-.content{padding:12px}
-.form-grid{grid-template-columns:1fr}
-.full{grid-column:auto}
-.talent-grid{grid-template-columns:1fr}
-}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.talent-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{width:100%;height:auto;position:relative}.dashboard{display:block}.main{width:100%;margin:0}.menu{display:flex;flex-wrap:wrap}.menu a{padding:8px;font-size:12px}.topbar{height:auto;padding:12px;flex-wrap:wrap}.content{padding:12px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.talent-grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-
 <div class="dashboard">
-
-<!-- SIDEBAR -->
 <aside class="sidebar">
 <div class="brand"><span>✦</span> Creatup</div>
 <div class="subtitle">A Talent-to-Opportunity Platform</div>
-
 <nav class="menu">
 <a class="active" data-page="overview">⌂ Overview</a>
 <a data-page="orgprofile">▣ Organization Profile</a>
@@ -160,13 +100,9 @@ th{background:#f7f3ff;color:#5b4778}
 </nav>
 </aside>
 
-<!-- MAIN -->
 <main class="main">
-
 <header class="topbar">
-<div class="search-box">🔍
-<input id="globalSearch" placeholder="Search talent, skills, or portfolios...">
-</div>
+<div class="search-box">🔍 <input id="globalSearch" placeholder="Search talent, skills, or portfolios..."></div>
 <div class="top-actions">
 <button class="small-btn" onclick="notify()">🔔</button>
 <div class="avatar">PF</div>
@@ -175,37 +111,25 @@ th{background:#f7f3ff;color:#5b4778}
 </header>
 
 <div class="content">
-
-<!-- OVERVIEW -->
 <section class="page active" id="overview">
-
 <div class="hero">
 <h1>Welcome, PixelFrame Agency! 👋</h1>
 <p>Find creative talent, manage opportunities, and build your next big project.</p>
 <button class="btn" onclick="navigate('post')">＋ Post an Opportunity</button>
 </div>
-
 <div class="stats">
 <div class="stat"><div class="stat-icon">♙</div><small>Total Applicants</small><strong id="totalApplicants">132</strong><br><span class="green">↑ +17%</span></div>
-<div class="stat"><div class="stat-icon">▣</div><small>Active Opportunities</small><strong id="activeCount">8</strong></div>
+<div class="stat"><div class="stat-icon">▣</div><small>Active Opportunities</small><strong id="activeCount">0</strong></div>
 <div class="stat"><div class="stat-icon">♙</div><small>Shortlisted</small><strong id="shortCount">26</strong></div>
 <div class="stat"><div class="stat-icon">✓</div><small>Hired</small><strong id="hiredCount">5</strong></div>
 </div>
-
 <div class="grid">
 <div class="panel">
-<div class="panel-header">
-<h2>Recent Applications</h2>
-<span class="link" onclick="navigate('applications')">View All →</span>
-</div>
+<div class="panel-header"><h2>Recent Applications</h2><span class="link" onclick="navigate('applications')">View All →</span></div>
 <div class="table-wrap">
-<table>
-<thead><tr><th>Candidate</th><th>Opportunity</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="recentApps"></tbody>
-</table>
+<table><thead><tr><th>Candidate</th><th>Opportunity</th><th>Status</th><th>Action</th></tr></thead><tbody id="recentApps"></tbody></table>
 </div>
 </div>
-
 <div class="panel">
 <div class="panel-header"><h2>Recommended Talent</h2><span class="link" onclick="navigate('talent')">View All →</span></div>
 <div class="talent-grid" id="recommendedTalent"></div>
@@ -213,25 +137,23 @@ th{background:#f7f3ff;color:#5b4778}
 </div>
 </section>
 
-<!-- ORGANIZATION PROFILE -->
 <section class="page" id="orgprofile">
 <div class="panel">
 <div class="panel-header"><h2>Organization Profile</h2></div>
 <form id="orgForm">
 <div class="form-grid">
-<div class="form-group"><label>Organization Name</label><input id="orgName" value="PixelFrame Agency" required></div>
+<div class="form-group"><label>Organization Name</label><input id="orgName" required></div>
 <div class="form-group"><label>Industry</label><select id="orgIndustry"><option>Media & Entertainment</option><option>Advertising</option><option>Marketing</option><option>Music</option><option>Photography</option></select></div>
-<div class="form-group"><label>Email</label><input id="orgEmail" type="email" value="contact@pixelframe.com"></div>
-<div class="form-group"><label>Location</label><input id="orgLocation" value="Bengaluru, India"></div>
-<div class="form-group full"><label>About Organization</label><textarea id="orgAbout" rows="4">A creative agency working on photography, advertising, branding and visual storytelling projects.</textarea></div>
-<div class="form-group full"><label>Website</label><input id="orgWebsite" placeholder="https://yourwebsite.com"></div>
+<div class="form-group"><label>Email</label><input id="orgEmail" type="email" required></div>
+<div class="form-group"><label>Location</label><input id="orgLocation"></div>
+<div class="form-group full"><label>About Organization</label><textarea id="orgAbout" rows="4"></textarea></div>
+<div class="form-group full"><label>Website</label><input id="orgWebsite" type="url" placeholder="https://yourwebsite.com"></div>
 </div>
-<button class="btn">Save Profile</button>
+<button class="btn" type="submit">Save Profile</button>
 </form>
 </div>
 </section>
 
-<!-- POST OPPORTUNITY -->
 <section class="page" id="post">
 <div class="panel">
 <div class="panel-header"><h2>Post a New Opportunity</h2></div>
@@ -246,25 +168,20 @@ th{background:#f7f3ff;color:#5b4778}
 <div class="form-group full"><label>Description</label><textarea id="opDescription" rows="4" placeholder="Describe the work, requirements and expectations..." required></textarea></div>
 <div class="form-group full"><label>Required Skills</label><input id="opSkills" placeholder="Photography, Editing, Photoshop..."></div>
 </div>
-<button class="btn">Publish Opportunity</button>
+<button class="btn" id="publishButton" type="submit">Publish Opportunity</button>
 </form>
 </div>
 </section>
 
-<!-- MANAGE OPPORTUNITIES -->
 <section class="page" id="manage">
 <div class="panel">
 <div class="panel-header"><h2>Manage Opportunities</h2><button class="btn" onclick="navigate('post')">+ Post New</button></div>
 <div class="table-wrap">
-<table>
-<thead><tr><th>Opportunity</th><th>Category</th><th>Applicants</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="opTable"></tbody>
-</table>
+<table><thead><tr><th>Opportunity</th><th>Category</th><th>Applicants</th><th>Status</th><th>Action</th></tr></thead><tbody id="opTable"></tbody></table>
 </div>
 </div>
 </section>
 
-<!-- DISCOVER TALENT -->
 <section class="page" id="talent">
 <div class="panel">
 <div class="panel-header"><h2>Discover Creative Talent</h2></div>
@@ -274,20 +191,15 @@ th{background:#f7f3ff;color:#5b4778}
 </div>
 </section>
 
-<!-- APPLICATIONS -->
 <section class="page" id="applications">
 <div class="panel">
 <div class="panel-header"><h2>Applications</h2></div>
 <div class="table-wrap">
-<table>
-<thead><tr><th>Candidate</th><th>Role</th><th>Portfolio</th><th>Status</th><th>Actions</th></tr></thead>
-<tbody id="applicationsTable"></tbody>
-</table>
+<table><thead><tr><th>Candidate</th><th>Role</th><th>Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="applicationsTable"></tbody></table>
 </div>
 </div>
 </section>
 
-<!-- MESSAGES -->
 <section class="page" id="messages">
 <div class="panel">
 <div class="panel-header"><h2>Messages</h2></div>
@@ -297,7 +209,6 @@ th{background:#f7f3ff;color:#5b4778}
 </div>
 </section>
 
-<!-- ANALYTICS -->
 <section class="page" id="analytics">
 <div class="panel">
 <div class="panel-header"><h2>Organization Analytics</h2></div>
@@ -313,7 +224,6 @@ th{background:#f7f3ff;color:#5b4778}
 </div>
 </section>
 
-<!-- SETTINGS -->
 <section class="page" id="settings">
 <div class="panel">
 <div class="panel-header"><h2>Settings</h2></div>
@@ -322,29 +232,24 @@ th{background:#f7f3ff;color:#5b4778}
 <button class="btn" onclick="notify('Settings saved!')">Save Settings</button>
 </div>
 </section>
-
 </div>
 </main>
 </div>
 
-<!-- TALENT DETAILS MODAL -->
 <div class="modal" id="talentModal">
 <div class="modal-content">
 <button class="close" onclick="closeModal()">×</button>
 <h2 id="modalTalentName"></h2>
-<p id="modalTalentDetails"></p>
-<br>
+<p id="modalTalentDetails"></p><br>
 <button class="btn" onclick="notify('Message sent successfully!')">Send Message</button>
 <button class="btn outline" onclick="closeModal()">Close</button>
 </div>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-
-/* SAMPLE TALENT */
-let talents=[
+const API_URL = "http://localhost:5000/api";
+let talents = [
 {id:1,name:"Srushti R",category:"Photography",skills:"Photography, Editing",rating:4.8,initials:"SR"},
 {id:2,name:"Vaishnavi S",category:"Graphic Design",skills:"Photoshop, Branding",rating:4.7,initials:"VS"},
 {id:3,name:"Srishti N",category:"Music",skills:"Music Production",rating:4.9,initials:"SN"},
@@ -353,22 +258,32 @@ let talents=[
 {id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"}
 ];
 
-/* SAMPLE APPLICATIONS */
-let applications=[
+let applications = [
 {id:1,name:"Rohan K",role:"Event Coverage",portfolio:"Video Portfolio",status:"Shortlisted"},
 {id:2,name:"Megha S",role:"Brand Campaign",portfolio:"Design Portfolio",status:"Under Review"},
 {id:3,name:"Adarsh P",role:"Short Film",portfolio:"Music Portfolio",status:"Applied"}
 ];
 
-/* SAMPLE OPPORTUNITIES */
-let opportunities=[
-{id:101,title:"Event Photographer",category:"Photography",applicants:25,status:"Active"},
-{id:102,title:"Brand Campaign Designer",category:"Graphic Design",applicants:42,status:"Active"},
-{id:103,title:"Short Film Music Composer",category:"Music",applicants:18,status:"Active"},
-{id:104,title:"Video Editor",category:"Videography",applicants:30,status:"Active"}
-];
+let opportunities = [];
 
-/* NAVIGATION */
+function getToken(){
+return localStorage.getItem("token");
+}
+
+function authHeaders(){
+return {
+"Content-Type":"application/json",
+"Authorization":`Bearer ${getToken()}`
+};
+}
+
+function notify(message="You have 3 new notifications!"){
+const toast=document.getElementById("toast");
+toast.textContent=message;
+toast.style.display="block";
+setTimeout(()=>toast.style.display="none",2500);
+}
+
 function navigate(page){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 document.getElementById(page).classList.add("active");
@@ -380,9 +295,11 @@ if(page==="applications")renderApplications();
 if(page==="manage")renderManage();
 window.scrollTo({top:0,behavior:"smooth"});
 }
-document.querySelectorAll("[data-page]").forEach(a=>a.onclick=()=>navigate(a.dataset.page));
 
-/* TALENT CARDS */
+document.querySelectorAll("[data-page]").forEach(a=>{
+a.onclick=()=>navigate(a.dataset.page);
+});
+
 function talentCard(t){
 return `<div class="talent-card">
 <div class="talent-avatar">${t.initials}</div>
@@ -394,24 +311,32 @@ return `<div class="talent-card">
 <button class="small-btn" onclick="shortlistTalent(${t.id})">Shortlist</button>
 </div>`;
 }
+
 function renderTalent(){
-let q=(document.getElementById("talentSearch")?.value||"").toLowerCase();
-let c=document.getElementById("talentCategory")?.value||"";
-let filtered=talents.filter(t=>
+const q=(document.getElementById("talentSearch")?.value||"").toLowerCase();
+const category=document.getElementById("talentCategory")?.value||"";
+const filtered=talents.filter(t=>
 (!q||t.name.toLowerCase().includes(q)||t.skills.toLowerCase().includes(q)||t.category.toLowerCase().includes(q))&&
-(!c||t.category===c)
+(!category||t.category===category)
 );
 document.getElementById("talentGrid").innerHTML=filtered.map(talentCard).join("")||"<p>No talent found.</p>";
 }
+
 function viewTalent(id){
-let t=talents.find(t=>t.id===id);
+const t=talents.find(t=>t.id===id);
+if(!t)return;
 document.getElementById("modalTalentName").textContent=t.name;
 document.getElementById("modalTalentDetails").textContent=t.category+" | "+t.skills+" | Rating "+t.rating;
 document.getElementById("talentModal").classList.add("show");
 }
-function closeModal(){document.getElementById("talentModal").classList.remove("show")}
+
+function closeModal(){
+document.getElementById("talentModal").classList.remove("show");
+}
+
 function shortlistTalent(id){
-let t=talents.find(t=>t.id===id);
+const t=talents.find(t=>t.id===id);
+if(!t)return;
 if(!applications.some(a=>a.name===t.name)){
 applications.push({id:Date.now(),name:t.name,role:"Talent Shortlist",portfolio:"Portfolio",status:"Shortlisted"});
 }
@@ -419,7 +344,6 @@ renderApplications();
 notify(t.name+" shortlisted!");
 }
 
-/* APPLICATIONS */
 function renderApplications(){
 document.getElementById("applicationsTable").innerHTML=applications.map(a=>`
 <tr>
@@ -433,89 +357,296 @@ document.getElementById("applicationsTable").innerHTML=applications.map(a=>`
 <button class="small-btn" onclick="changeStatus(${a.id},'Rejected')">Reject</button>
 </td>
 </tr>`).join("");
+
 document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`
 <tr><td>${a.name}</td><td>${a.role}</td><td>${a.status}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("");
+
 document.getElementById("appBadge").textContent=applications.length;
 document.getElementById("totalApplicants").textContent=132+applications.length;
 document.getElementById("analyticsApplicants").textContent=132+applications.length;
 document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length+26;
 document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length+5;
 }
+
 function changeStatus(id,status){
-let a=applications.find(a=>a.id===id);
-if(a){a.status=status;renderApplications();notify(a.name+" marked "+status);}
+const a=applications.find(a=>a.id===id);
+if(a){
+a.status=status;
+renderApplications();
+notify(a.name+" marked "+status);
+}
 }
 
-/* OPPORTUNITY MANAGEMENT */
+/* LOAD OPPORTUNITIES FROM MONGODB */
+async function loadOpportunities(){
+try{
+const response=await fetch(`${API_URL}/opportunities`,{
+method:"GET",
+headers:authHeaders()
+});
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.message||"Unable to load opportunities");
+}
+
+opportunities=result.opportunities||[];
+renderManage();
+}catch(error){
+console.error("LOAD OPPORTUNITIES ERROR:",error);
+notify(error.message||"Unable to load opportunities");
+}
+}
+
+/* DISPLAY OPPORTUNITIES */
 function renderManage(){
-document.getElementById("opTable").innerHTML=opportunities.map(o=>`
+const table=document.getElementById("opTable");
+
+if(opportunities.length===0){
+table.innerHTML='<tr><td colspan="5">No opportunities published yet.</td></tr>';
+}else{
+table.innerHTML=opportunities.map(o=>`
 <tr>
 <td><b>${o.title}</b></td>
 <td>${o.category}</td>
-<td>${o.applicants}</td>
+<td>${o.applicants||0}</td>
 <td><span class="status">${o.status}</span></td>
-<td><button class="small-btn" onclick="toggleOpportunity(${o.id})">${o.status==="Active"?"Close":"Activate"}</button>
-<button class="small-btn" onclick="deleteOpportunity(${o.id})">Delete</button></td>
+<td>
+<button class="small-btn" onclick="toggleOpportunity('${o._id}')">${o.status==="Active"?"Close":"Activate"}</button>
+<button class="small-btn" onclick="deleteOpportunity('${o._id}')">Delete</button>
+</td>
 </tr>`).join("");
-document.getElementById("activeCount").textContent=opportunities.filter(o=>o.status==="Active").length;
-}
-function toggleOpportunity(id){
-let o=opportunities.find(o=>o.id===id);
-o.status=o.status==="Active"?"Closed":"Active";
-renderManage();notify("Opportunity status updated");
-}
-function deleteOpportunity(id){
-opportunities=opportunities.filter(o=>o.id!==id);
-renderManage();notify("Opportunity deleted");
 }
 
-/* POST OPPORTUNITY */
-document.getElementById("opportunityForm").onsubmit=function(e){
-e.preventDefault();
-opportunities.unshift({
-id:Date.now(),
-title:document.getElementById("opTitle").value,
-category:document.getElementById("opCategory").value,
-applicants:0,
-status:"Active"
+document.getElementById("activeCount").textContent=
+opportunities.filter(o=>o.status==="Active").length;
+}
+
+/* CHANGE OPPORTUNITY STATUS */
+async function toggleOpportunity(id){
+try{
+const opportunity=opportunities.find(o=>o._id===id);
+if(!opportunity)return;
+
+const newStatus=opportunity.status==="Active"?"Closed":"Active";
+
+const response=await fetch(`${API_URL}/opportunities/${id}/status`,{
+method:"PATCH",
+headers:authHeaders(),
+body:JSON.stringify({status:newStatus})
 });
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.message||"Status update failed");
+}
+
+await loadOpportunities();
+notify("Opportunity status updated!");
+}catch(error){
+console.error(error);
+notify(error.message||"Unable to update status");
+}
+}
+
+/* DELETE OPPORTUNITY */
+async function deleteOpportunity(id){
+if(!confirm("Are you sure you want to delete this opportunity?"))return;
+
+try{
+const response=await fetch(`${API_URL}/opportunities/${id}`,{
+method:"DELETE",
+headers:authHeaders()
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.message||"Delete failed");
+}
+
+await loadOpportunities();
+notify("Opportunity deleted successfully!");
+}catch(error){
+console.error(error);
+notify(error.message||"Unable to delete opportunity");
+}
+}
+
+/* PUBLISH OPPORTUNITY TO MONGODB */
+document.getElementById("opportunityForm").onsubmit=async function(e){
+e.preventDefault();
+
+const token=getToken();
+if(!token){
+notify("Please login again.");
+return;
+}
+
+const button=document.getElementById("publishButton");
+button.disabled=true;
+button.textContent="Publishing...";
+
+const opportunityData={
+title:document.getElementById("opTitle").value.trim(),
+category:document.getElementById("opCategory").value,
+workType:document.getElementById("opType").value,
+location:document.getElementById("opLocation").value.trim(),
+budget:document.getElementById("opBudget").value.trim(),
+deadline:document.getElementById("opDeadline").value,
+description:document.getElementById("opDescription").value.trim(),
+skills:document.getElementById("opSkills").value.trim()
+};
+
+try{
+const response=await fetch(`${API_URL}/opportunities`,{
+method:"POST",
+headers:authHeaders(),
+body:JSON.stringify(opportunityData)
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.message||"Opportunity publishing failed");
+}
+
 this.reset();
-renderManage();
+await loadOpportunities();
 notify("Opportunity published successfully!");
 navigate("manage");
+
+}catch(error){
+console.error("PUBLISH OPPORTUNITY ERROR:",error);
+notify(error.message||"Unable to publish opportunity");
+}finally{
+button.disabled=false;
+button.textContent="Publish Opportunity";
+}
 };
 
-/* PROFILE */
-document.getElementById("orgForm").onsubmit=function(e){
+/* SAVE ORGANIZATION PROFILE */
+document.getElementById("orgForm").onsubmit=async function(e){
 e.preventDefault();
-let name=document.getElementById("orgName").value;
-document.getElementById("orgNameTop").textContent=name;
-document.querySelector(".hero h1").textContent="Welcome, "+name+"! 👋";
-notify("Organization profile updated!");
+
+const token=getToken();
+if(!token){
+notify("Please login again.");
+return;
+}
+
+const organizationName=document.getElementById("orgName").value.trim();
+const industry=document.getElementById("orgIndustry").value;
+const email=document.getElementById("orgEmail").value.trim();
+const location=document.getElementById("orgLocation").value.trim();
+const about=document.getElementById("orgAbout").value.trim();
+const website=document.getElementById("orgWebsite").value.trim();
+
+try{
+const response=await fetch(`${API_URL}/auth/profile`,{
+method:"PUT",
+headers:authHeaders(),
+body:JSON.stringify({organizationName,industry,email,location,about,website})
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.message||"Profile update failed");
+}
+
+const profile=result.profile;
+document.getElementById("orgName").value=profile.organizationName||"";
+document.getElementById("orgIndustry").value=profile.industry||"";
+document.getElementById("orgEmail").value=profile.email||"";
+document.getElementById("orgLocation").value=profile.location||"";
+document.getElementById("orgAbout").value=profile.about||"";
+document.getElementById("orgWebsite").value=profile.website||"";
+
+document.getElementById("orgNameTop").textContent=profile.organizationName||"";
+document.querySelector(".hero h1").textContent="Welcome, "+(profile.organizationName||"Organization")+"! 👋";
+
+notify("Organization profile saved successfully!");
+}catch(error){
+console.error("PROFILE UPDATE ERROR:",error);
+notify(error.message||"Unable to save profile");
+}
 };
 
-/* SEARCH */
+/* LOAD ORGANIZATION PROFILE */
+async function verifyOrganizationSession(){
+document.body.style.visibility="hidden";
+
+const token=getToken();
+const role=localStorage.getItem("role");
+
+if(!token||role!=="organization"){
+localStorage.removeItem("token");
+localStorage.removeItem("role");
+window.location.replace("/");
+return;
+}
+
+try{
+const response=await fetch(`${API_URL}/auth/profile`,{
+method:"GET",
+headers:authHeaders()
+});
+
+if(!response.ok){
+localStorage.removeItem("token");
+localStorage.removeItem("role");
+window.location.replace("/");
+return;
+}
+
+const result=await response.json();
+const profile=result.profile;
+
+if(profile){
+document.getElementById("orgName").value=profile.organizationName||"";
+document.getElementById("orgNameTop").textContent=profile.organizationName||"";
+document.getElementById("orgEmail").value=profile.email||"";
+document.getElementById("orgLocation").value=profile.location||"";
+document.getElementById("orgAbout").value=profile.about||"";
+document.getElementById("orgWebsite").value=profile.website||"";
+
+const industrySelect=document.getElementById("orgIndustry");
+
+if(profile.industry&&!Array.from(industrySelect.options).some(option=>option.value===profile.industry)){
+industrySelect.add(new Option(profile.industry,profile.industry));
+}
+
+industrySelect.value=profile.industry||"";
+
+document.querySelector(".hero h1").textContent=
+"Welcome, "+(profile.organizationName||"Organization")+"! 👋";
+}
+
+await loadOpportunities();
+
+}catch(error){
+console.error("SESSION ERROR:",error);
+notify("Unable to connect to server");
+}finally{
+document.body.style.visibility="visible";
+}
+}
+
+/* GLOBAL SEARCH */
 document.getElementById("globalSearch").oninput=function(){
-let q=this.value.toLowerCase();
+const q=this.value.toLowerCase();
 navigate("talent");
 document.getElementById("talentSearch").value=q;
 renderTalent();
 };
 
-/* NOTIFICATIONS */
-function notify(message="You have 3 new notifications!"){
-let t=document.getElementById("toast");
-t.textContent=message;
-t.style.display="block";
-setTimeout(()=>t.style.display="none",2500);
-}
-
 /* INITIALIZE */
 renderTalent();
 renderApplications();
-renderManage();
 document.getElementById("recommendedTalent").innerHTML=talents.slice(0,3).map(talentCard).join("");
-
+verifyOrganizationSession();
 </script>
 </body>
 </html>

@@ -44,8 +44,6 @@ button {
     min-height: 100vh;
 }
 
-/* SIDEBAR */
-
 .sidebar {
     width: 230px;
     background: linear-gradient(180deg, #170b2d, #32145b);
@@ -99,8 +97,6 @@ button {
     border-radius: 20px;
     font-size: 11px;
 }
-
-/* MAIN */
 
 .main {
     margin-left: 230px;
@@ -172,8 +168,6 @@ button {
     font-weight: bold;
 }
 
-/* CONTENT */
-
 .content {
     padding: 22px;
 }
@@ -238,8 +232,6 @@ button {
     margin-left: 8px;
 }
 
-/* STATS */
-
 .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -283,8 +275,6 @@ button {
     font-size: 11px;
 }
 
-/* SECTIONS */
-
 .grid {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -317,8 +307,6 @@ button {
     font-weight: bold;
     font-size: 12px;
 }
-
-/* OPPORTUNITIES */
 
 .filters {
     display: flex;
@@ -357,6 +345,7 @@ button {
     font-size: 12px;
     color: var(--muted);
     margin-bottom: 10px;
+    padding-right: 25px;
 }
 
 .opportunity h3 {
@@ -415,8 +404,6 @@ button {
     color: var(--purple);
 }
 
-/* ACTIVITY */
-
 .activity-item {
     display: flex;
     gap: 12px;
@@ -445,8 +432,6 @@ button {
     color: var(--muted);
     margin-top: 5px;
 }
-
-/* PORTFOLIO */
 
 .portfolio {
     display: grid;
@@ -494,8 +479,6 @@ button {
     border-radius: 50%;
     padding: 7px;
 }
-
-/* PROFILE PAGE */
 
 #profile {
     max-width: 1050px;
@@ -753,8 +736,6 @@ button {
     padding: 11px 22px;
 }
 
-/* APPLICATIONS */
-
 .application {
     display: flex;
     justify-content: space-between;
@@ -771,8 +752,6 @@ button {
     border-radius: 20px;
     font-size: 12px;
 }
-
-/* MODAL */
 
 .modal {
     position: fixed;
@@ -830,8 +809,6 @@ button {
     display: none;
     z-index: 200;
 }
-
-/* RESPONSIVE */
 
 @media(max-width:1100px) {
     .opportunities {
@@ -976,8 +953,6 @@ button {
 
 <div class="content">
 
-<!-- OVERVIEW -->
-
 <section class="page active" id="overview">
 
 <div class="hero">
@@ -999,12 +974,12 @@ button {
 
     <div class="stat">
         <div class="stat-icon">▣</div>
-        <div><small>Opportunities</small><strong id="oppCount">36</strong><br><span class="green">↑ +18%</span></div>
+        <div><small>Opportunities</small><strong id="oppCount">0</strong><br><span class="green">Available now</span></div>
     </div>
 
     <div class="stat">
         <div class="stat-icon">▤</div>
-        <div><small>Applications</small><strong id="applicationCount">12</strong><br><span class="green">↑ +4%</span></div>
+        <div><small>Applications</small><strong id="applicationCount">0</strong><br><span class="green">Your applications</span></div>
     </div>
 
     <div class="stat">
@@ -1056,8 +1031,6 @@ button {
 
 </section>
 
-<!-- PROFILE -->
-
 <section class="page" id="profile">
 
     <div class="profile-heading">
@@ -1066,7 +1039,6 @@ button {
     </div>
 
     <div class="profile-main-card">
-
         <div class="profile-cover"></div>
 
         <div class="profile-identity">
@@ -1092,7 +1064,6 @@ button {
 
             <p class="profile-hint">Complete your details to build a stronger professional profile.</p>
         </div>
-
     </div>
 
     <div class="profile-form-card">
@@ -1158,12 +1129,9 @@ button {
             </div>
 
         </form>
-
     </div>
 
 </section>
-
-<!-- PORTFOLIO -->
 
 <section class="page" id="portfolio">
 <div class="panel">
@@ -1175,8 +1143,6 @@ button {
     <div class="portfolio" id="portfolioFull"></div>
 </div>
 </section>
-
-<!-- OPPORTUNITIES -->
 
 <section class="page" id="opportunities">
 <div class="panel">
@@ -1206,8 +1172,6 @@ button {
 </div>
 </section>
 
-<!-- APPLICATIONS -->
-
 <section class="page" id="applications">
 <div class="panel">
     <div class="panel-header"><h2>My Applications</h2></div>
@@ -1215,16 +1179,12 @@ button {
 </div>
 </section>
 
-<!-- SAVED -->
-
 <section class="page" id="saved">
 <div class="panel">
     <div class="panel-header"><h2>Saved Opportunities</h2></div>
     <div class="opportunities" id="savedList"></div>
 </div>
 </section>
-
-<!-- MESSAGES -->
 
 <section class="page" id="messages">
 <div class="panel">
@@ -1235,8 +1195,6 @@ button {
 </div>
 </section>
 
-<!-- SCHEDULE -->
-
 <section class="page" id="schedule">
 <div class="panel">
     <div class="panel-header"><h2>My Schedule</h2></div>
@@ -1246,8 +1204,6 @@ button {
     <div class="activity-item">📅 Portfolio Review – 25 Jan 2027</div>
 </div>
 </section>
-
-<!-- SETTINGS -->
 
 <section class="page" id="settings">
 <div class="panel">
@@ -1261,8 +1217,6 @@ button {
 </div>
 </main>
 </div>
-
-<!-- UPLOAD MODAL -->
 
 <div class="modal" id="uploadModal">
 <div class="modal-content">
@@ -1289,19 +1243,9 @@ button {
 
 <div class="toast" id="toast"></div>
 
+
 <script>
-
-/* SAMPLE DATA */
-
-let opportunities = [
-    {id:1,org:"MotionBox Studios",title:"Videographer – Event Coverage",category:"Videography",type:"Freelance",location:"Bengaluru / Remote",deadline:"20 Jan 2027"},
-    {id:2,org:"Creative Hive",title:"Graphic Designer – Brand Campaign",category:"Graphic Design",type:"Project-Based",location:"Hubballi",deadline:"18 Jan 2027"},
-    {id:3,org:"SoundWave Media",title:"Music Composer – Short Film",category:"Music",type:"Freelance",location:"Remote",deadline:"25 Jan 2027"},
-    {id:4,org:"PixelFrame Agency",title:"Event Photographer",category:"Photography",type:"Freelance",location:"Bengaluru",deadline:"28 Jan 2027"},
-    {id:5,org:"BrandBuzz",title:"Digital Marketing Campaign",category:"Marketing",type:"Project-Based",location:"Remote",deadline:"30 Jan 2027"},
-    {id:6,org:"AdVision",title:"Creative Advertisement Designer",category:"Advertising",type:"Part-Time",location:"Bengaluru",deadline:"02 Feb 2027"}
-];
-
+let opportunities = [];
 let applications = [];
 let saved = [];
 
@@ -1312,19 +1256,37 @@ let portfolio = [
     {title:"Visual Art",icon:"🖼️"}
 ];
 
+let originalProfile = null;
+let searchQuery = "";
+
+function getToken() {
+    return localStorage.getItem("token");
+}
+
+function authHeaders() {
+    return {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + getToken()
+    };
+}
+
 /* NAVIGATION */
 
 function navigate(page) {
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.getElementById(page).classList.add("active");
+
+    const selectedPage = document.getElementById(page);
+    if (!selectedPage) return;
+
+    selectedPage.classList.add("active");
 
     document.querySelectorAll(".menu a").forEach(a => a.classList.remove("active"));
     document.querySelector(`[data-page="${page}"]`)?.classList.add("active");
 
-    if(page === "opportunities") renderOpportunities();
-    if(page === "saved") renderSaved();
-    if(page === "applications") renderApplications();
-    if(page === "portfolio") renderPortfolio();
+    if (page === "opportunities") renderOpportunities();
+    if (page === "saved") renderSaved();
+    if (page === "applications") renderApplications();
+    if (page === "portfolio") renderPortfolio();
 
     window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -1333,33 +1295,148 @@ document.querySelectorAll("[data-page]").forEach(link => {
     link.addEventListener("click", () => navigate(link.dataset.page));
 });
 
+/* SAFE TEXT DISPLAY */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+/* LOAD SAVED AND APPLIED ACTIVITY */
+
+async function loadActivity() {
+    const response = await fetch(
+        "http://localhost:5000/api/auth/activity",
+        {
+            method: "GET",
+            headers: authHeaders()
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Unable to load saved activity");
+    }
+
+    saved = (data.saved || []).map(id => String(id));
+    
+    const appliedIds = (data.applied || []).map(id => String(id));
+
+    applications = appliedIds
+        .map(id => opportunities.find(o => String(o.id) === id))
+        .filter(Boolean);
+
+    updateActivityCounts();
+    renderOpportunities();
+    renderRecommended();
+    renderSaved();
+    renderApplications();
+}
+
+function updateActivityCounts() {
+    document.getElementById("applicationCount").textContent =
+        applications.length;
+}
+
+/* LOAD OPPORTUNITIES FROM MONGODB */
+
+async function loadOpportunities() {
+    document.getElementById("allOpportunities").innerHTML =
+        "<p>Loading opportunities...</p>";
+
+    document.getElementById("recommended").innerHTML =
+        "<p>Loading opportunities...</p>";
+
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/opportunities/browse"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load opportunities");
+        }
+
+        opportunities = (data.opportunities || []).map(o => ({
+            id: String(o._id),
+            org: o.organization?.organizationName || "Organization",
+            title: o.title || "Untitled Opportunity",
+            category: o.category || "Other",
+            type: o.workType || "Not specified",
+            location: o.location || "Not specified",
+            deadline: o.deadline
+                ? new Date(o.deadline).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                })
+                : "Not specified",
+            budget: o.budget || "",
+            description: o.description || "",
+            skills: o.skills || ""
+        }));
+
+        document.getElementById("oppCount").textContent =
+            opportunities.length;
+
+        await loadActivity();
+
+    } catch (error) {
+        console.error("LOAD OPPORTUNITIES ERROR:", error);
+
+        document.getElementById("allOpportunities").innerHTML =
+            "<p>Unable to load opportunities. Please check your backend connection.</p>";
+
+        document.getElementById("recommended").innerHTML =
+            "<p>No recommendations available.</p>";
+
+        document.getElementById("savedList").innerHTML =
+            "<p>Unable to load saved opportunities.</p>";
+
+        document.getElementById("applicationList").innerHTML =
+            "<p>Unable to load applications.</p>";
+
+        toast(error.message || "Unable to load opportunities");
+    }
+}
+
 /* OPPORTUNITY CARD */
 
 function opportunityCard(o) {
-    let isSaved = saved.includes(o.id);
-    let isApplied = applications.some(a => a.id === o.id);
+    const isSaved = saved.includes(String(o.id));
+    const isApplied = applications.some(a => String(a.id) === String(o.id));
 
     return `
     <div class="opportunity">
-        <button class="bookmark ${isSaved?'saved':''}" onclick="toggleSave(${o.id})">
-            ${isSaved?'♥':'♡'}
+        <button class="bookmark ${isSaved ? 'saved' : ''}"
+            onclick="toggleSave('${escapeHTML(o.id)}')">
+            ${isSaved ? '♥' : '♡'}
         </button>
 
-        <div class="org">${o.org}</div>
-        <h3>${o.title}</h3>
+        <div class="org">${escapeHTML(o.org)}</div>
+        <h3>${escapeHTML(o.title)}</h3>
 
         <div class="tags">
-            <span class="tag">${o.category}</span>
-            <span class="tag">${o.type}</span>
+            <span class="tag">${escapeHTML(o.category)}</span>
+            <span class="tag">${escapeHTML(o.type)}</span>
         </div>
 
         <div class="details">
-            📍 ${o.location}<br>
-            📅 Apply by ${o.deadline}
+            📍 ${escapeHTML(o.location)}<br>
+            📅 Apply by ${escapeHTML(o.deadline)}
         </div>
 
-        <button class="apply" onclick="applyOpportunity(${o.id})">
-            ${isApplied?'Applied ✓':'Apply Now'}
+        <button class="apply"
+            onclick="applyOpportunity('${escapeHTML(o.id)}')"
+            ${isApplied ? "disabled" : ""}>
+            ${isApplied ? 'Applied ✓' : 'Apply Now'}
         </button>
     </div>`;
 }
@@ -1367,12 +1444,20 @@ function opportunityCard(o) {
 /* RENDER OPPORTUNITIES */
 
 function renderOpportunities() {
-    let category = document.getElementById("categoryFilter").value;
-    let type = document.getElementById("typeFilter").value;
+    const category = document.getElementById("categoryFilter").value;
+    const type = document.getElementById("typeFilter").value;
 
-    let filtered = opportunities.filter(o =>
+    const filtered = opportunities.filter(o =>
         (!category || o.category === category) &&
-        (!type || o.type === type)
+        (!type || o.type === type) &&
+        (
+            !searchQuery ||
+            o.title.toLowerCase().includes(searchQuery) ||
+            o.org.toLowerCase().includes(searchQuery) ||
+            o.category.toLowerCase().includes(searchQuery) ||
+            o.skills.toLowerCase().includes(searchQuery) ||
+            o.description.toLowerCase().includes(searchQuery)
+        )
     );
 
     document.getElementById("allOpportunities").innerHTML =
@@ -1381,58 +1466,126 @@ function renderOpportunities() {
         : "<p>No opportunities found.</p>";
 }
 
-/* APPLY */
+/* APPLY FOR OPPORTUNITY */
 
-function applyOpportunity(id) {
-    if(applications.some(a => a.id === id)) {
+async function applyOpportunity(id) {
+    id = String(id);
+
+    if (applications.some(a => String(a.id) === id)) {
         toast("You have already applied!");
         return;
     }
 
-    let o = opportunities.find(o => o.id === id);
-    applications.push(o);
+    const opportunity = opportunities.find(o => String(o.id) === id);
 
-    document.getElementById("applicationCount").textContent = applications.length;
+    if (!opportunity) {
+        toast("Opportunity not found.");
+        return;
+    }
 
-    renderOpportunities();
-    renderRecommended();
-    toast("Application submitted successfully!");
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/auth/activity/apply",
+            {
+                method: "POST",
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    opportunityId: id
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to submit application");
+        }
+
+        applications.push(opportunity);
+
+        updateActivityCounts();
+        renderOpportunities();
+        renderRecommended();
+        renderApplications();
+
+        toast("Application submitted successfully!");
+
+    } catch (error) {
+        console.error("APPLY ERROR:", error);
+        toast(error.message || "Unable to apply");
+    }
 }
 
-function renderApplications() {
-    let list = document.getElementById("applicationList");
+/* RENDER APPLICATIONS */
 
-    if(!applications.length) {
-        list.innerHTML = "<p>No applications yet. Explore opportunities and apply!</p>";
+function renderApplications() {
+    const list = document.getElementById("applicationList");
+
+    if (!applications.length) {
+        list.innerHTML =
+            "<p>No applications yet. Explore opportunities and apply!</p>";
         return;
     }
 
     list.innerHTML = applications.map(o => `
         <div class="application">
-            <div><b>${o.title}</b><br>${o.org}</div>
+            <div>
+                <b>${escapeHTML(o.title)}</b><br>
+                ${escapeHTML(o.org)}
+            </div>
             <span class="status">Applied</span>
         </div>
     `).join("");
 }
 
-/* SAVE */
+/* SAVE OR UNSAVE OPPORTUNITY */
 
-function toggleSave(id) {
-    if(saved.includes(id)) {
-        saved = saved.filter(x => x !== id);
-        toast("Removed from saved opportunities");
-    } else {
-        saved.push(id);
-        toast("Opportunity saved!");
+async function toggleSave(id) {
+    id = String(id);
+
+    const currentlySaved = saved.includes(id);
+
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/auth/activity/save",
+            {
+                method: "POST",
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    opportunityId: id,
+                    saved: !currentlySaved
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to update saved opportunities");
+        }
+
+        if (currentlySaved) {
+            saved = saved.filter(x => x !== id);
+            toast("Removed from saved opportunities");
+        } else {
+            saved.push(id);
+            toast("Opportunity saved!");
+        }
+
+        renderOpportunities();
+        renderRecommended();
+        renderSaved();
+
+    } catch (error) {
+        console.error("SAVE ERROR:", error);
+        toast(error.message || "Unable to save opportunity");
     }
-
-    renderOpportunities();
-    renderRecommended();
-    renderSaved();
 }
 
+/* RENDER SAVED OPPORTUNITIES */
+
 function renderSaved() {
-    let list = opportunities.filter(o => saved.includes(o.id));
+    const list = opportunities.filter(o => saved.includes(String(o.id)));
 
     document.getElementById("savedList").innerHTML =
         list.length
@@ -1443,17 +1596,21 @@ function renderSaved() {
 /* RECOMMENDED */
 
 function renderRecommended() {
+    const recommended = opportunities.slice(0, 3);
+
     document.getElementById("recommended").innerHTML =
-        opportunities.slice(0,3).map(opportunityCard).join("");
+        recommended.length
+        ? recommended.map(opportunityCard).join("")
+        : "<p>No opportunities available yet.</p>";
 }
 
 /* PORTFOLIO */
 
 function renderPortfolio() {
-    let html = portfolio.map(w => `
+    const html = portfolio.map(w => `
         <div class="work">
             ${w.icon || ""}
-            <span>${w.title}</span>
+            <span>${escapeHTML(w.title)}</span>
         </div>
     `).join("");
 
@@ -1469,34 +1626,37 @@ function closeUpload() {
     document.getElementById("uploadModal").classList.remove("show");
 }
 
-document.getElementById("uploadForm").addEventListener("submit",function(e){
+document.getElementById("uploadForm").addEventListener("submit", function(e) {
     e.preventDefault();
 
-    let title = document.getElementById("workTitle").value;
-    let category = document.getElementById("workCategory").value;
-    let file = document.getElementById("workFile").files[0];
+    const title = document.getElementById("workTitle").value;
+    const category = document.getElementById("workCategory").value;
+    const file = document.getElementById("workFile").files[0];
 
     let icon = "🎨";
-    if(category === "Photography") icon = "📸";
-    if(category === "Videography") icon = "🎬";
-    if(category === "Music") icon = "🎵";
 
-    portfolio.push({title,category,icon,file});
+    if (category === "Photography") icon = "📸";
+    if (category === "Videography") icon = "🎬";
+    if (category === "Music") icon = "🎵";
+
+    portfolio.push({
+        title,
+        category,
+        icon,
+        fileName: file ? file.name : ""
+    });
 
     renderPortfolio();
     this.reset();
     closeUpload();
+
     toast("Portfolio work uploaded successfully!");
 });
 
-/* PROFILE - BACKEND INTEGRATION */
-
-let originalProfile = null;
-
-/* GET INITIALS */
+/* PROFILE */
 
 function getInitials(name) {
-    return name
+    return String(name || "User")
         .trim()
         .split(/\s+/)
         .map(part => part[0])
@@ -1504,8 +1664,6 @@ function getInitials(name) {
         .substring(0, 2)
         .toUpperCase();
 }
-
-/* UPDATE PROFILE DISPLAY */
 
 function updateProfileDisplay(profile) {
     const name = profile.fullName || "User";
@@ -1536,18 +1694,16 @@ function updateProfileDisplay(profile) {
 
     originalProfile = {
         fullName: name,
-        email: email,
+        email,
         professionalTitle: title,
-        category: category,
-        bio: bio,
-        skills: skills
+        category,
+        bio,
+        skills
     };
 
     updateProfileTitle();
     updateProfileProgress();
 }
-
-/* PROFILE TITLE */
 
 function updateProfileTitle() {
     const title = document.getElementById("title").value.trim();
@@ -1565,7 +1721,7 @@ function updateProfileProgress() {
         document.getElementById("title").value.trim(),
         document.getElementById("bio").value.trim(),
         document.getElementById("skills").value.trim(),
-        document.getElementById("category").value
+        document.getElementById("category").value.trim()
     ];
 
     const completed = fields.filter(Boolean).length;
@@ -1578,29 +1734,23 @@ function updateProfileProgress() {
         percentage + "%";
 }
 
-/* PROFILE FIELD EVENTS */
-
 ["name", "email", "title", "bio", "skills", "category"].forEach(id => {
     const field = document.getElementById(id);
 
     field.addEventListener("input", () => {
         updateProfileProgress();
 
-        if (id === "title") {
-            updateProfileTitle();
-        }
+        if (id === "title") updateProfileTitle();
     });
 
     field.addEventListener("change", () => {
         updateProfileProgress();
 
-        if (id === "title") {
-            updateProfileTitle();
-        }
+        if (id === "title") updateProfileTitle();
     });
 });
 
-/* RESET PROFILE FORM */
+/* RESET PROFILE */
 
 function resetProfileForm() {
     if (!originalProfile) {
@@ -1621,10 +1771,10 @@ function resetProfileForm() {
     toast("Changes have been reset.");
 }
 
-/* LOAD PROFILE FROM MONGODB */
+/* LOAD PROFILE */
 
 async function loadProfile() {
-    const token = localStorage.getItem("token");
+    const token = getToken();
     const role = localStorage.getItem("role");
 
     if (!token || role !== "individual") {
@@ -1639,9 +1789,7 @@ async function loadProfile() {
             "http://localhost:5000/api/auth/profile",
             {
                 method: "GET",
-                headers: {
-                    "Authorization": "Bearer " + token
-                }
+                headers: authHeaders()
             }
         );
 
@@ -1654,6 +1802,7 @@ async function loadProfile() {
         updateProfileDisplay(data.profile);
 
     } catch (error) {
+        console.error("PROFILE LOAD ERROR:", error);
         toast(error.message || "Unable to load profile");
 
         localStorage.removeItem("token");
@@ -1665,12 +1814,12 @@ async function loadProfile() {
     }
 }
 
-/* SAVE PROFILE TO MONGODB */
+/* SAVE PROFILE */
 
 document.getElementById("profileForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const token = localStorage.getItem("token");
+    const token = getToken();
 
     if (!token) {
         toast("Please login again.");
@@ -1702,10 +1851,7 @@ document.getElementById("profileForm").addEventListener("submit", async function
             "http://localhost:5000/api/auth/profile",
             {
                 method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token
-                },
+                headers: authHeaders(),
                 body: JSON.stringify(updates)
             }
         );
@@ -1721,6 +1867,7 @@ document.getElementById("profileForm").addEventListener("submit", async function
         toast("Profile saved successfully!");
 
     } catch (error) {
+        console.error("PROFILE SAVE ERROR:", error);
         toast(error.message || "Unable to save profile");
 
     } finally {
@@ -1740,21 +1887,11 @@ function logout() {
 
 /* SEARCH */
 
-document.getElementById("globalSearch").addEventListener("input",function(){
-    let q = this.value.toLowerCase();
+document.getElementById("globalSearch").addEventListener("input", function() {
+    searchQuery = this.value.trim().toLowerCase();
 
-    let result = opportunities.filter(o =>
-        o.title.toLowerCase().includes(q) ||
-        o.org.toLowerCase().includes(q) ||
-        o.category.toLowerCase().includes(q)
-    );
-
-    if(q) {
-        navigate("opportunities");
-        document.getElementById("allOpportunities").innerHTML =
-            result.map(opportunityCard).join("") ||
-            "<p>No matching opportunities found.</p>";
-    }
+    navigate("opportunities");
+    renderOpportunities();
 });
 
 /* NOTIFICATIONS */
@@ -1766,7 +1903,8 @@ function showNotifications() {
 /* TOAST */
 
 function toast(message) {
-    let t = document.getElementById("toast");
+    const t = document.getElementById("toast");
+
     t.textContent = message;
     t.style.display = "block";
 
@@ -1777,11 +1915,9 @@ function toast(message) {
 
 /* INITIALIZE */
 
-renderRecommended();
 renderPortfolio();
-renderOpportunities();
 loadProfile();
-
+loadOpportunities();
 </script>
 
 </body>
