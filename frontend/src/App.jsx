@@ -24,7 +24,10 @@ function App() {
 
   if (showRegistration) {
     return (
-      <Registration onBack={() => setShowRegistration(false)} />
+      <Registration
+        initialRole={role}
+        onBack={() => setShowRegistration(false)}
+      />
     );
   }
 

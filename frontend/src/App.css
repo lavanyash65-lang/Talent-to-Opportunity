@@ -379,7 +379,7 @@ body {
 .create-account-link {
   background: none;
   border: none;
-  color: inherit;
+  color: #ad96ff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -387,4 +387,88 @@ body {
 
 .create-account-link:hover {
   text-decoration: underline;
+}
+
+.back-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #282d46;
+  color: #c5c8dc;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  margin-bottom: 24px;
+  transition: 0.2s;
+}
+
+.back-login-btn:hover {
+  background: rgba(150, 114, 255, 0.12);
+  border-color: #7954e8;
+  color: #ffffff;
+}
+
+.field-hint {
+  display: block;
+  color: #7c819d;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.industry-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.industry-chip {
+  background: #121629;
+  border: 1px solid #282d46;
+  color: #a9adc2;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.industry-chip:hover,
+.industry-chip.active {
+  border-color: #9672ff;
+  background: rgba(119, 78, 235, 0.16);
+  color: #e4dcff;
+}
+
+.status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.status-banner.success {
+  background: rgba(22, 163, 74, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #86efac;
+}
+
+.status-banner.error {
+  background: rgba(225, 29, 72, 0.12);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: #fda4af;
+}
+
+.login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }

@@ -1,427 +1,1091 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Creatup | Talent Dashboard</title>
-
+<title>Creatup | Talent Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-    --purple: #7621d4;
-    --purple-light: #eee5ff;
-    --dark: #190b32;
-    --bg: #f7f5ff;
-    --white: #ffffff;
-    --text: #18122d;
-    --muted: #716982;
-    --border: #e8e0f5;
-    --green: #16a34a;
+    --bg: #f8f9fc;
+    --surface: #ffffff;
+    --surface-subtle: #f3f4f9;
+    --surface-tint: #f5f3ff;
+    --ink: #0f172a;
+    --ink-secondary: #475569;
+    --muted: #64748b;
+    --border: #e5e7f0;
+    --border-strong: #d5d9e7;
+    --primary: #5b21b6;
+    --primary-hover: #4c1d95;
+    --accent: #6366f1;
+    --accent-soft: #eef2ff;
+    --violet-soft: #f3e8ff;
+    --green: #15803d;
+    --green-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --rose: #be123c;
+    --rose-soft: #fff1f2;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 28px -12px rgba(79, 70, 229, 0.09);
+    --shadow-lg: 0 20px 48px -16px rgba(15, 23, 42, 0.18);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --sidebar-w: 260px;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+}
+
+html, body {
+    min-height: 100%;
 }
 
 body {
-    background: #eeeaf7;
-    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, .brand-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
 }
 
 button, input, select, textarea {
     font: inherit;
+    color: inherit;
 }
 
 button {
     cursor: pointer;
 }
 
+svg.icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.icon-sm {
+    width: 15px;
+    height: 15px;
+}
+
+.icon-lg {
+    width: 22px;
+    height: 22px;
+}
+
+/* LAYOUT SHELL */
 .dashboard {
     display: flex;
     min-height: 100vh;
 }
 
-.sidebar {
-    width: 230px;
-    background: linear-gradient(180deg, #170b2d, #32145b);
-    color: white;
-    padding: 25px 15px;
+.sidebar-backdrop {
+    display: none;
     position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(3px);
+    z-index: 40;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+.sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 22px 16px 18px;
+    position: fixed;
+    inset: 0 auto 0 0;
     height: 100vh;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.brand {
-    text-align: center;
-    font-size: 28px;
-    font-weight: bold;
-    margin-bottom: 5px;
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
 }
 
-.brand span {
-    color: #bd8cff;
+.brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 16px -4px rgba(91, 33, 182, 0.38);
 }
 
-.subtitle {
-    text-align: center;
+.brand-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.15;
+}
+
+.brand-title span {
+    color: var(--primary);
+}
+
+.brand-sub {
     font-size: 11px;
-    color: #d7c9f3;
-    margin-bottom: 30px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.nav-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 8px 12px 6px;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 2px;
 }
 
 .menu a {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px;
-    color: #e8defa;
-    text-decoration: none;
+    gap: 11px;
+    padding: 10px 12px;
     border-radius: 10px;
-    margin-bottom: 7px;
-    cursor: pointer;
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.16s, color 0.16s, transform 0.16s;
+    position: relative;
 }
 
-.menu a:hover,
+.menu a:hover {
+    background: var(--surface-subtle);
+    color: var(--ink);
+}
+
 .menu a.active {
-    background: linear-gradient(90deg, #7928d7, #542291);
-    color: white;
+    background: var(--surface-tint);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.menu a.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--primary);
 }
 
 .menu .count {
     margin-left: auto;
-    background: #a43cff;
-    padding: 3px 7px;
-    border-radius: 20px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 999px;
     font-size: 11px;
+    font-weight: 700;
 }
 
-.main {
-    margin-left: 230px;
-    width: calc(100% - 230px);
+.menu a.active .count {
+    background: var(--primary);
+    color: #fff;
 }
 
-.topbar {
-    height: 65px;
+.sidebar-footer {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.sidebar-user-card {
     display: flex;
     align-items: center;
-    padding: 0 25px;
-    gap: 20px;
-    background: white;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-
-.search-box {
-    flex: 1;
-    max-width: 550px;
-    display: flex;
     gap: 10px;
-    background: #f0eaff;
-    padding: 12px 15px;
-    border-radius: 10px;
-}
-
-.search-box input {
-    background: transparent;
-    border: none;
-    outline: none;
-    width: 100%;
-}
-
-.top-actions {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-}
-
-.icon-btn {
-    border: none;
-    background: transparent;
-    font-size: 21px;
-    position: relative;
-}
-
-.notification-dot {
-    width: 8px;
-    height: 8px;
-    background: #9333ea;
-    border-radius: 50%;
-    position: absolute;
-    top: 0;
-    right: 0;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
 }
 
 .avatar {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #c8a0ff, #7621d4);
-    color: white;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
     display: grid;
     place-items: center;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
 }
 
+.sidebar-user-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.sidebar-user-meta strong {
+    display: block;
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-user-meta span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.main {
+    margin-left: var(--sidebar-w);
+    width: calc(100% - var(--sidebar-w));
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* TOPBAR */
+.topbar {
+    height: 68px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+.mobile-menu-btn {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    align-items: center;
+    justify-content: center;
+}
+
+.search-box {
+    flex: 1;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    border-radius: 11px;
+    color: var(--muted);
+    transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+
+.search-box:focus-within {
+    background: var(--surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    color: var(--ink);
+}
+
+.search-box input {
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-size: 13.5px;
+    color: var(--ink);
+}
+
+.search-box input::placeholder {
+    color: var(--muted);
+}
+
+.search-clear {
+    display: none;
+    border: none;
+    background: var(--border);
+    color: var(--ink-secondary);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-clear.visible {
+    display: inline-flex;
+}
+
+.top-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+}
+
+.icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    display: grid;
+    place-items: center;
+    position: relative;
+    transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+
+.icon-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+    background: var(--surface-subtle);
+}
+
+.notification-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--rose);
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    position: absolute;
+    top: 6px;
+    right: 7px;
+}
+
+.notification-dot.hidden {
+    display: none;
+}
+
+.notif-popover {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 330px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    padding: 14px;
+    display: none;
+    z-index: 60;
+}
+
+.notif-popover.show {
+    display: block;
+}
+
+.notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+}
+
+.notif-header h4 {
+    font-size: 14px;
+}
+
+.notif-item {
+    display: flex;
+    gap: 10px;
+    padding: 9px 8px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    transition: background 0.15s;
+}
+
+.notif-item:hover {
+    background: var(--bg);
+}
+
+.notif-item.unread {
+    background: var(--surface-tint);
+}
+
+.notif-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+.user-pill:hover {
+    border-color: var(--border-strong);
+}
+
+.user-pill-text {
+    text-align: left;
+    line-height: 1.2;
+}
+
+.user-pill-text strong {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ink);
+}
+
+.user-pill-text span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* BUTTONS */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: var(--primary);
+    color: #fff;
+    border: 1px solid transparent;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.16s, transform 0.14s, box-shadow 0.16s;
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--primary-hover);
+    box-shadow: 0 6px 16px -6px rgba(91, 33, 182, 0.45);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.58;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    box-shadow: none;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--ink-secondary);
+    border: 1px solid transparent;
+    padding: 7px 11px;
+}
+
+.btn-ghost:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    color: var(--ink);
+    box-shadow: none;
+}
+
+.btn-danger-soft {
+    background: var(--rose-soft);
+    color: var(--rose);
+    border: 1px solid #fecdd3;
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+    background: #ffe4e6;
+    box-shadow: none;
+}
+
+.btn-sm {
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+/* CONTENT & PAGES */
 .content {
-    padding: 22px;
+    padding: 26px 28px 40px;
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
 }
 
 .page {
     display: none;
+    animation: fadeSlide 0.2s ease-out;
 }
 
 .page.active {
     display: block;
 }
 
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.page-header h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.page-header p {
+    color: var(--muted);
+    font-size: 13.5px;
+    margin-top: 3px;
+}
+
+/* HERO */
 .hero {
-    background: linear-gradient(110deg, #eadcff, #c99afa);
-    border-radius: 17px;
-    padding: 25px;
-    margin-bottom: 20px;
+    background:
+        radial-gradient(circle at 92% 18%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 75% 95%, rgba(139, 92, 246, 0.12), transparent 45%),
+        linear-gradient(125deg, #ffffff 0%, #f6f4ff 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 28px 30px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    box-shadow: var(--shadow-card);
     position: relative;
     overflow: hidden;
 }
 
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-tint);
+    color: var(--primary);
+    border: 1px solid #ddd6fe;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
 .hero h1 {
     font-size: 26px;
+    font-weight: 800;
     margin-bottom: 8px;
+    color: var(--ink);
 }
 
 .hero p {
+    color: var(--ink-secondary);
+    font-size: 14px;
+    max-width: 540px;
     margin-bottom: 18px;
-    line-height: 1.6;
 }
 
-.hero-art {
-    position: absolute;
-    right: 25px;
-    bottom: 10px;
-    font-size: 70px;
-    opacity: 0.8;
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.btn {
-    background: var(--purple);
-    color: white;
-    border: none;
-    padding: 11px 17px;
-    border-radius: 9px;
-    font-weight: bold;
+.hero-summary-card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    min-width: 240px;
+    box-shadow: var(--shadow-sm);
 }
 
-.btn:hover {
-    background: #5815a6;
+.hero-summary-card small {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
 }
 
-.btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+.hero-summary-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
 }
 
-.btn-outline {
-    background: white;
-    color: var(--purple);
-    border: 1px solid var(--purple);
-    margin-left: 8px;
+.hero-summary-row strong {
+    font-size: 24px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--primary);
 }
 
+/* STATS */
 .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-bottom: 20px;
+    gap: 16px;
+    margin-bottom: 22px;
 }
 
 .stat {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px;
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
     display: flex;
-    gap: 13px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.16s, box-shadow 0.16s;
+}
+
+.stat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.stat-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+}
+
+.stat-sub {
+    display: inline-flex;
     align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.stat-sub.neutral {
+    color: var(--primary);
+    background: var(--surface-tint);
 }
 
 .stat-icon {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    background: var(--purple-light);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--surface-tint);
+    color: var(--primary);
     display: grid;
     place-items: center;
-    font-size: 21px;
-    color: var(--purple);
+    flex-shrink: 0;
 }
 
-.stat small {
-    color: var(--muted);
-    display: block;
-    margin-bottom: 4px;
+.stat-icon.indigo {
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
-.stat strong {
-    font-size: 24px;
-}
-
-.green {
+.stat-icon.green {
+    background: var(--green-soft);
     color: var(--green);
-    font-size: 11px;
 }
 
-.grid {
+.stat-icon.rose {
+    background: var(--rose-soft);
+    color: var(--rose);
+}
+
+/* PANELS & GRIDS */
+.grid-2-1 {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: 2.1fr 1fr;
     gap: 18px;
     margin-bottom: 20px;
 }
 
 .panel {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 18px;
-    margin-bottom: 18px;
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
 }
 
 .panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 15px;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
 }
 
 .panel-header h2 {
-    font-size: 18px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.panel-header p {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
 }
 
 .link {
-    color: var(--purple);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--primary);
     cursor: pointer;
-    font-weight: bold;
-    font-size: 12px;
+    font-weight: 600;
+    font-size: 12.5px;
+    background: none;
+    border: none;
 }
 
+.link:hover {
+    text-decoration: underline;
+}
+
+/* FILTERS */
 .filters {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
 }
 
 .filters select {
-    padding: 9px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: white;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
 }
 
+.filters select:focus {
+    border-color: var(--accent);
+}
+
+.filter-meta {
+    margin-left: auto;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+/* OPPORTUNITY CARDS */
 .opportunities {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 14px;
+}
+
+.opportunities.two-col {
+    grid-template-columns: repeat(2, 1fr);
 }
 
 .opportunity {
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
     position: relative;
-    transition: .2s;
+    transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
 }
 
 .opportunity:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 18px #4c168e15;
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    box-shadow: var(--shadow-card);
+}
+
+.opp-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.opp-org-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.org-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
 }
 
 .org {
-    font-size: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.opp-posted {
+    font-size: 11px;
     color: var(--muted);
-    margin-bottom: 10px;
-    padding-right: 25px;
+}
+
+.bookmark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+.bookmark:hover {
+    color: var(--primary);
+    border-color: #ddd6fe;
+    background: var(--surface-tint);
+}
+
+.bookmark.saved {
+    background: var(--surface-tint);
+    border-color: #c4b5fd;
+    color: var(--primary);
+}
+
+.bookmark.saved svg {
+    fill: var(--primary);
 }
 
 .opportunity h3 {
-    font-size: 14px;
-    margin-bottom: 10px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.35;
+}
+
+.opp-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 10px;
-}
-
-.tag {
-    background: var(--purple-light);
-    color: #6824a9;
-    border-radius: 20px;
-    padding: 5px 9px;
-    font-size: 10px;
-}
-
-.details {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.8;
+    gap: 6px;
     margin-bottom: 12px;
 }
 
+.tag {
+    background: var(--surface-tint);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.tag.secondary {
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+}
+
+.details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    margin-bottom: 14px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+}
+
+.detail-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.opp-actions {
+    display: flex;
+    gap: 8px;
+}
+
 .apply {
-    width: 100%;
-    padding: 8px;
-    background: white;
-    border: 1px solid var(--purple);
-    color: var(--purple);
-    border-radius: 8px;
-    font-weight: bold;
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: #fff;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background 0.16s;
 }
 
-.apply:hover {
-    background: var(--purple);
-    color: white;
+.apply:hover:not(:disabled) {
+    background: var(--primary-hover);
 }
 
-.bookmark {
-    position: absolute;
-    right: 12px;
-    top: 12px;
-    background: none;
-    border: none;
-    font-size: 19px;
-    color: #777;
+.apply:disabled {
+    background: var(--green-soft);
+    border-color: #bbf7d0;
+    color: var(--green);
+    cursor: default;
 }
 
-.bookmark.saved {
-    color: var(--purple);
+/* ACTIVITY FEED */
+.activity-list {
+    display: flex;
+    flex-direction: column;
 }
 
 .activity-item {
     display: flex;
+    align-items: flex-start;
     gap: 12px;
     padding: 12px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border);
     font-size: 13px;
 }
 
 .activity-item:last-child {
-    border: none;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.activity-item:first-child {
+    padding-top: 0;
 }
 
 .activity-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--purple-light);
-    color: var(--purple);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--surface-tint);
+    color: var(--primary);
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -430,197 +1094,298 @@ button {
 .activity-item small {
     display: block;
     color: var(--muted);
-    margin-top: 5px;
+    font-size: 11.5px;
+    margin-top: 2px;
+}
+
+/* PORTFOLIO */
+.portfolio-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.chip-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s;
+}
+
+.chip-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+}
+
+.chip-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
 }
 
 .portfolio {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 13px;
+    gap: 14px;
 }
 
-.work {
-    height: 130px;
-    border-radius: 12px;
+.work-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
     overflow: hidden;
+    background: var(--surface);
+    transition: transform 0.18s, box-shadow 0.18s;
+    display: flex;
+    flex-direction: column;
+}
+
+.work-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+
+.work-thumb {
+    height: 148px;
     position: relative;
-    background: linear-gradient(135deg, #a477ca, #291040);
     display: grid;
     place-items: center;
-    color: white;
-    font-size: 40px;
+    color: #fff;
+    overflow: hidden;
+    cursor: pointer;
 }
 
-.work:nth-child(2) {
-    background: linear-gradient(135deg, #f17aab, #321039);
-}
+.work-thumb.grad-0 { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+.work-thumb.grad-1 { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+.work-thumb.grad-2 { background: linear-gradient(135deg, #0ea5e9, #4f46e5); }
+.work-thumb.grad-3 { background: linear-gradient(135deg, #f59e0b, #7c3aed); }
 
-.work:nth-child(3) {
-    background: linear-gradient(135deg, #8bc0d3, #203659);
-}
-
-.work:nth-child(4) {
-    background: linear-gradient(135deg, #f5c62d, #6e22d8);
-}
-
-.work img {
+.work-thumb img, .work-thumb video {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.work button {
+.work-thumb-overlay {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
-    background: #0008;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    padding: 7px;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(15, 23, 42, 0.55));
+    opacity: 0;
+    transition: opacity 0.18s;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
 }
 
-#profile {
-    max-width: 1050px;
-    margin: 0 auto;
+.work-card:hover .work-thumb-overlay {
+    opacity: 1;
 }
 
-.profile-heading {
-    margin-bottom: 22px;
+.work-body {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
 
-.profile-heading h1 {
-    font-size: 26px;
-    color: var(--dark);
-    margin-bottom: 7px;
+.work-meta {
+    min-width: 0;
 }
 
-.profile-heading p {
+.work-meta strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.work-meta span {
+    font-size: 11.5px;
     color: var(--muted);
-    font-size: 14px;
-    line-height: 1.5;
+}
+
+/* PROFILE */
+.profile-shell {
+    max-width: 1040px;
 }
 
 .profile-main-card {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: var(--radius-xl);
     overflow: hidden;
     margin-bottom: 20px;
-    box-shadow: 0 5px 25px #32145b0a;
+    box-shadow: var(--shadow-card);
 }
 
 .profile-cover {
-    background: linear-gradient(120deg, #35115d, #7621d4, #b77af3);
-    height: 145px;
+    height: 140px;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(167, 139, 250, 0.45), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(99, 102, 241, 0.45), transparent 45%),
+        linear-gradient(120deg, #311068 0%, #5b21b6 55%, #4f46e5 100%);
     position: relative;
-    overflow: hidden;
-}
-
-.profile-cover::after {
-    content: "✦";
-    position: absolute;
-    right: 55px;
-    top: -35px;
-    font-size: 180px;
-    color: #ffffff20;
 }
 
 .profile-identity {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
+    justify-content: space-between;
     gap: 18px;
-    padding: 0 28px 24px;
-    margin-top: -48px;
+    padding: 0 28px 22px;
+    margin-top: -46px;
     position: relative;
+    flex-wrap: wrap;
+}
+
+.profile-identity-left {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    min-width: 0;
 }
 
 .profile-avatar {
-    width: 105px;
-    height: 105px;
-    border: 5px solid white;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #d9bdff, #7621d4);
+    width: 96px;
+    height: 96px;
+    border: 4px solid var(--surface);
+    border-radius: 24px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
     display: grid;
     place-items: center;
-    color: white;
-    font-size: 32px;
-    font-weight: bold;
-    box-shadow: 0 4px 15px #32145b20;
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    box-shadow: var(--shadow-card);
     flex-shrink: 0;
 }
 
 .profile-identity-info {
-    padding-top: 48px;
+    padding-top: 52px;
     min-width: 0;
 }
 
 .profile-identity-info h2 {
-    font-size: 22px;
-    color: var(--dark);
-    margin-bottom: 5px;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ink);
 }
 
 .profile-identity-info p {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 5px;
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    margin-top: 2px;
     overflow-wrap: anywhere;
 }
 
+.profile-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+}
+
 .profile-badge {
-    display: inline-block;
-    background: #f0e7ff;
-    color: #7023c2;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: bold;
-    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface-tint);
+    color: var(--primary);
+    border: 1px solid #ddd6fe;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.profile-badge.email-badge {
+    background: var(--bg);
+    color: var(--ink-secondary);
+    border-color: var(--border);
 }
 
 .profile-progress {
-    margin: 0 28px 25px;
-    background: #faf8ff;
+    margin: 0 28px 24px;
+    background: var(--bg);
     border: 1px solid var(--border);
-    padding: 16px;
-    border-radius: 12px;
+    padding: 16px 18px;
+    border-radius: 14px;
 }
 
 .progress-top {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 10px;
     margin-bottom: 10px;
     font-size: 13px;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 .progress-top span:last-child {
-    color: var(--purple);
+    color: var(--primary);
+    font-weight: 700;
 }
 
 .progress-track {
     height: 8px;
-    background: #e9e0f5;
-    border-radius: 20px;
+    background: #e2e8f0;
+    border-radius: 999px;
     overflow: hidden;
 }
 
 .progress-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #7621d4, #bb8af5);
-    border-radius: 20px;
-    transition: width .3s;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.profile-checklist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+}
+
+.check-pill.done {
+    background: var(--green-soft);
+    border-color: #bbf7d0;
+    color: var(--green);
 }
 
 .profile-form-card {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 26px;
-    box-shadow: 0 5px 25px #32145b0a;
+    border-radius: var(--radius-xl);
+    padding: 26px 28px;
+    box-shadow: var(--shadow-sm);
 }
 
 .profile-section-title {
@@ -628,27 +1393,26 @@ button {
     align-items: center;
     gap: 12px;
     margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
 }
 
 .profile-section-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: var(--purple-light);
-    color: var(--purple);
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--surface-tint);
+    color: var(--primary);
     display: grid;
     place-items: center;
-    font-size: 20px;
 }
 
 .profile-section-title h2 {
-    font-size: 18px;
-    color: var(--dark);
-    margin-bottom: 4px;
+    font-size: 17px;
 }
 
 .profile-section-title p {
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--muted);
 }
 
@@ -659,7 +1423,6 @@ button {
 }
 
 .profile-form-group {
-    margin-bottom: 19px;
     min-width: 0;
 }
 
@@ -667,47 +1430,60 @@ button {
     grid-column: 1 / -1;
 }
 
-.profile-form-group label {
+.profile-form-group label,
+.field-group label {
     display: block;
-    font-size: 13px;
-    font-weight: bold;
-    color: #35244d;
-    margin-bottom: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 7px;
 }
 
 .profile-form-group input,
 .profile-form-group textarea,
-.profile-form-group select {
+.profile-form-group select,
+.field-group input,
+.field-group textarea,
+.field-group select {
     width: 100%;
-    padding: 13px 14px;
-    border: 1px solid #e4d9f2;
-    background: #fcfaff;
+    padding: 11px 13px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
     border-radius: 10px;
     outline: none;
-    font-size: 14px;
-    color: var(--text);
-    transition: .2s;
+    font-size: 13.5px;
+    color: var(--ink);
+    transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
 }
 
 .profile-form-group input:focus,
 .profile-form-group textarea:focus,
-.profile-form-group select:focus {
-    border-color: var(--purple);
-    background: white;
-    box-shadow: 0 0 0 3px #7621d414;
+.profile-form-group select:focus,
+.field-group input:focus,
+.field-group textarea:focus,
+.field-group select:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
 .profile-form-group textarea {
     resize: vertical;
+    min-height: 110px;
     line-height: 1.6;
-    min-height: 120px;
 }
 
 .profile-hint {
     color: var(--muted);
-    font-size: 11px;
-    margin-top: 7px;
-    line-height: 1.5;
+    font-size: 11.5px;
+    margin-top: 6px;
+}
+
+.skills-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
 }
 
 .profile-form-actions {
@@ -716,52 +1492,470 @@ button {
     gap: 10px;
     border-top: 1px solid var(--border);
     padding-top: 20px;
-    margin-top: 8px;
+    margin-top: 22px;
 }
 
-.profile-reset {
-    background: white;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 11px 18px;
-    border-radius: 9px;
-    font-weight: bold;
-}
-
-.profile-reset:hover {
-    background: #f7f2ff;
-}
-
-.profile-save {
-    padding: 11px 22px;
-}
-
-.application {
+/* APPLICATIONS */
+.application-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 15px 0;
-    border-bottom: 1px solid #eee;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 16px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.application-row:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+}
+
+.application-main {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.application-meta {
+    min-width: 0;
+}
+
+.application-meta strong {
+    display: block;
+    font-size: 14.5px;
+    color: var(--ink);
+}
+
+.application-meta span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.application-right {
+    display: flex;
+    align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .status {
-    background: #dcfce7;
-    color: #15803d;
-    padding: 6px 10px;
-    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-soft);
+    color: var(--green);
+    border: 1px solid #bbf7d0;
+    padding: 4px 11px;
+    border-radius: 999px;
     font-size: 12px;
+    font-weight: 600;
 }
 
+.status.pending {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: #fde68a;
+}
+
+/* MESSAGES STUDIO INBOX */
+.inbox-layout {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+    min-height: 520px;
+    box-shadow: var(--shadow-sm);
+}
+
+.inbox-sidebar {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+}
+
+.inbox-search {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.inbox-search input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    font-size: 13px;
+    outline: none;
+}
+
+.inbox-search input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+}
+
+.thread-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px;
+}
+
+.thread-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.14s;
+    margin-bottom: 4px;
+}
+
+.thread-item:hover {
+    background: var(--surface);
+}
+
+.thread-item.active {
+    background: var(--surface);
+    border: 1px solid #ddd6fe;
+    box-shadow: var(--shadow-sm);
+}
+
+.thread-preview {
+    min-width: 0;
+    flex: 1;
+}
+
+.thread-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+
+.thread-top strong {
+    font-size: 13px;
+    color: var(--ink);
+}
+
+.thread-top small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.thread-snippet {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 3px;
+}
+
+.unread-pill {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+    margin-top: 6px;
+}
+
+.chat-pane {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+}
+
+.chat-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #fcfcfd;
+}
+
+.bubble-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 74%;
+}
+
+.bubble-row.me {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.bubble-row.them {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.bubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.bubble-row.them .bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-bottom-left-radius: 4px;
+}
+
+.bubble-row.me .bubble {
+    background: var(--primary);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.bubble-time {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.chat-quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 18px 0;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.chat-composer {
+    display: flex;
+    gap: 10px;
+    padding: 12px 18px 16px;
+    background: var(--surface);
+}
+
+.chat-composer input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 13.5px;
+    outline: none;
+}
+
+.chat-composer input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+}
+
+/* SCHEDULE */
+.schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.schedule-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.schedule-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.date-badge {
+    width: 52px;
+    height: 54px;
+    border-radius: 12px;
+    background: var(--surface-tint);
+    border: 1px solid #ddd6fe;
+    color: var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.date-badge strong {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.date-badge span {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+.schedule-info strong {
+    display: block;
+    font-size: 14.5px;
+    color: var(--ink);
+}
+
+.schedule-info span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.schedule-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* SETTINGS */
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.setting-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.setting-row strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--ink);
+}
+
+.setting-row span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #cbd5e1;
+    transition: 0.2s;
+    border-radius: 999px;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    transition: 0.2s;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.switch input:checked + .slider {
+    background: var(--primary);
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(20px);
+}
+
+/* EMPTY STATE */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--bg);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    color: var(--muted);
+}
+
+.empty-state h3 {
+    color: var(--ink);
+    font-size: 16px;
+    margin: 10px 0 6px;
+}
+
+.empty-state p {
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+/* MODALS */
 .modal {
     position: fixed;
     inset: 0;
-    background: #16082b88;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 100;
-    padding: 15px;
+    padding: 16px;
 }
 
 .modal.show {
@@ -769,495 +1963,1001 @@ button {
 }
 
 .modal-content {
-    background: white;
-    padding: 25px;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 450px;
-}
-
-.modal-content h2 {
-    margin-bottom: 15px;
-}
-
-.modal-content input,
-.modal-content textarea,
-.modal-content select {
-    width: 100%;
-    padding: 11px;
-    margin: 8px 0;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    padding: 24px;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: fadeSlide 0.18s ease-out;
+}
+
+.modal-content.wide {
+    max-width: 600px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.modal-header h2 {
+    font-size: 19px;
+    color: var(--ink);
 }
 
 .close {
-    float: right;
-    background: transparent;
-    color: #555;
-    font-size: 22px;
-    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink-secondary);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
 }
 
+.close:hover {
+    background: var(--surface-subtle);
+    color: var(--ink);
+}
+
+.field-group {
+    margin-bottom: 14px;
+}
+
+.preview-media-box {
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    max-height: 300px;
+    display: grid;
+    place-items: center;
+}
+
+.preview-media-box img,
+.preview-media-box video {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+}
+
+/* TOAST */
 .toast {
     position: fixed;
-    bottom: 25px;
-    right: 25px;
-    background: #24103f;
-    color: white;
-    padding: 14px 20px;
-    border-radius: 10px;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
     display: none;
+    align-items: center;
+    gap: 9px;
+    box-shadow: var(--shadow-lg);
     z-index: 200;
 }
 
-@media(max-width:1100px) {
+.toast.show {
+    display: flex;
+    animation: fadeSlide 0.2s ease-out;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1180px) {
     .opportunities {
         grid-template-columns: repeat(2, 1fr);
     }
-
     .stats {
         grid-template-columns: repeat(2, 1fr);
     }
-
-    .grid {
+    .grid-2-1 {
+        grid-template-columns: 1fr;
+    }
+    .portfolio {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .settings-grid {
         grid-template-columns: 1fr;
     }
 }
 
-@media(max-width:700px) {
+@media (max-width: 900px) {
     .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
+        transform: translateX(-100%);
     }
-
-    .dashboard {
-        display: block;
+    .sidebar.open {
+        transform: translateX(0);
     }
-
     .main {
+        margin-left: 0;
         width: 100%;
-        margin: 0;
     }
-
-    .menu {
-        display: flex;
-        flex-wrap: wrap;
+    .mobile-menu-btn {
+        display: inline-flex;
     }
-
-    .menu a {
-        padding: 8px;
-        font-size: 12px;
+    .hero {
+        flex-direction: column;
+        align-items: flex-start;
     }
-
-    .opportunities {
+    .hero-summary-card {
+        width: 100%;
+    }
+    .inbox-layout {
         grid-template-columns: 1fr;
     }
-
-    .portfolio {
-        grid-template-columns: repeat(2, 1fr);
+    .inbox-sidebar {
+        max-height: 240px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
     }
+}
 
-    .hero-art {
+@media (max-width: 640px) {
+    .topbar {
+        padding: 10px 14px;
+        height: auto;
+        flex-wrap: wrap;
+    }
+    .search-box {
+        order: 3;
+        min-width: 100%;
+    }
+    .user-pill-text {
         display: none;
     }
-
     .content {
-        padding: 12px;
+        padding: 16px 14px 32px;
     }
-
-    .topbar {
-        padding: 12px;
-        height: auto;
-        flex-wrap: wrap;
-    }
-
-    .top-actions {
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
+    .stats,
+    .opportunities,
+    .opportunities.two-col,
+    .portfolio,
     .profile-form-grid {
         grid-template-columns: 1fr;
-        gap: 0;
     }
-
+    .profile-identity {
+        padding: 0 18px 18px;
+    }
+    .profile-progress {
+        margin: 0 18px 18px;
+    }
     .profile-form-card {
         padding: 18px;
     }
-
-    .profile-identity {
-        padding-left: 17px;
-        padding-right: 17px;
-        gap: 12px;
-    }
-
-    .profile-avatar {
-        width: 82px;
-        height: 82px;
-        font-size: 25px;
-    }
-
-    .profile-identity-info h2 {
-        font-size: 18px;
-    }
-
-    .profile-progress {
-        margin-left: 17px;
-        margin-right: 17px;
-    }
-
-    .profile-form-actions {
-        flex-wrap: wrap;
+    .application-row,
+    .schedule-card {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
 </style>
 </head>
-
 <body>
 
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+
 <div class="dashboard">
+<aside class="sidebar" id="sidebar">
+    <div class="brand-wrap">
+        <div class="brand-mark">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4L12 3z"/></svg>
+        </div>
+        <div>
+            <div class="brand-title">Creat<span>up</span></div>
+            <div class="brand-sub">Individual Talent Studio</div>
+        </div>
+    </div>
 
-<aside class="sidebar">
-    <div class="brand"><span>✦</span> Creatup</div>
-    <div class="subtitle">A Talent-to-Opportunity Platform</div>
-
+    <div class="nav-section-label">Workspace</div>
     <nav class="menu">
-        <a class="active" data-page="overview">⌂ Overview</a>
-        <a data-page="profile">♙ Profile</a>
-        <a data-page="portfolio">▣ Portfolio</a>
-        <a data-page="opportunities">▤ Opportunities</a>
-        <a data-page="applications">▱ Applications</a>
-        <a data-page="saved">♡ Saved</a>
-        <a data-page="messages">▢ Messages <span class="count">3</span></a>
-        <a data-page="schedule">▦ Schedule</a>
-        <a data-page="settings">⚙ Settings</a>
+        <a class="active" data-page="overview">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            Overview
+        </a>
+        <a data-page="profile">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            My Profile
+        </a>
+        <a data-page="portfolio">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+            Portfolio
+        </a>
+
+        <div class="nav-section-label" style="margin-top:8px;">Opportunities</div>
+        <a data-page="opportunities">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            Explore Roles <span class="count" id="navOppBadge">0</span>
+        </a>
+        <a data-page="applications">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+            Applications <span class="count" id="navAppBadge">0</span>
+        </a>
+        <a data-page="saved">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            Saved <span class="count" id="navSavedBadge">0</span>
+        </a>
+
+        <div class="nav-section-label" style="margin-top:8px;">Connect</div>
+        <a data-page="messages">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Messages <span class="count" id="navMsgBadge">3</span>
+        </a>
+        <a data-page="schedule">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Schedule
+        </a>
+        <a data-page="settings">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+        </a>
     </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+            <div class="avatar" id="sideAvatar">U</div>
+            <div class="sidebar-user-meta">
+                <strong id="sideName">Loading...</strong>
+                <span id="sideTitle">Creative Talent</span>
+            </div>
+        </div>
+    </div>
 </aside>
 
 <main class="main">
 
 <header class="topbar">
+    <button class="mobile-menu-btn" type="button" onclick="toggleMobileSidebar(true)" aria-label="Open navigation">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+
     <div class="search-box">
-        🔍
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         <input id="globalSearch" placeholder="Search opportunities, organizations, or skills...">
+        <button class="search-clear" id="searchClearBtn" type="button" onclick="clearGlobalSearch()" aria-label="Clear search">×</button>
     </div>
 
     <div class="top-actions">
-        <button class="icon-btn" onclick="showNotifications()">♧<span class="notification-dot"></span></button>
-        <div class="avatar" id="topAvatar">LS</div>
-        <strong id="topName">Loading...</strong>
-        <button class="btn" onclick="logout()">Logout</button>
+        <button class="icon-btn" id="notifBtn" type="button" onclick="toggleNotifications()" aria-label="Notifications">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notification-dot" id="notifDot"></span>
+        </button>
+
+        <div class="notif-popover" id="notifPopover">
+            <div class="notif-header">
+                <h4>Notifications</h4>
+                <button class="link" type="button" onclick="markAllNotificationsRead()">Mark all read</button>
+            </div>
+            <div id="notifList"></div>
+        </div>
+
+        <button class="user-pill" type="button" onclick="navigate('profile')">
+            <div class="avatar" id="topAvatar">U</div>
+            <div class="user-pill-text">
+                <strong id="topName">Loading...</strong>
+                <span id="topTitle">Individual</span>
+            </div>
+        </button>
+
+        <button class="btn btn-secondary btn-sm" type="button" onclick="logout()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            Logout
+        </button>
     </div>
 </header>
 
 <div class="content">
 
+<!-- 1. OVERVIEW -->
 <section class="page active" id="overview">
-
-<div class="hero">
-    <h1 id="welcomeHeading">Hello! 👋</h1>
-    <p>Showcase your creativity, find opportunities,<br>
-    and get hired by top organizations.</p>
-
-    <button class="btn" onclick="openUpload()">↑ Upload New Work</button>
-    <button class="btn btn-outline" onclick="navigate('profile')">✎ Edit Profile</button>
-
-    <div class="hero-art">🎨 🎬 📷</div>
-</div>
-
-<div class="stats">
-    <div class="stat">
-        <div class="stat-icon">◉</div>
-        <div><small>Profile Views</small><strong id="views">248</strong><br><span class="green">↑ +12%</span></div>
-    </div>
-
-    <div class="stat">
-        <div class="stat-icon">▣</div>
-        <div><small>Opportunities</small><strong id="oppCount">0</strong><br><span class="green">Available now</span></div>
-    </div>
-
-    <div class="stat">
-        <div class="stat-icon">▤</div>
-        <div><small>Applications</small><strong id="applicationCount">0</strong><br><span class="green">Your applications</span></div>
-    </div>
-
-    <div class="stat">
-        <div class="stat-icon">♡</div>
-        <div><small>Shortlisted</small><strong>3</strong><br><span class="green">↑ +50%</span></div>
-    </div>
-</div>
-
-<div class="grid">
-
-<div class="panel">
-    <div class="panel-header">
-        <h2>Recommended Opportunities</h2>
-        <span class="link" onclick="navigate('opportunities')">View All →</span>
-    </div>
-    <div class="opportunities" id="recommended"></div>
-</div>
-
-<div class="panel">
-    <div class="panel-header">
-        <h2>Recent Activity</h2>
-    </div>
-
-    <div class="activity-item">
-        <div class="activity-icon">◉</div>
-        <div>Profile viewed by <b>PixelFrame Agency</b><small>2 hours ago</small></div>
-    </div>
-
-    <div class="activity-item">
-        <div class="activity-icon">▤</div>
-        <div>Application shortlisted<small>5 hours ago</small></div>
-    </div>
-
-    <div class="activity-item">
-        <div class="activity-icon">♡</div>
-        <div>Creative Hive saved your profile<small>Yesterday</small></div>
-    </div>
-</div>
-
-</div>
-
-<div class="panel">
-    <div class="panel-header">
-        <h2>Your Portfolio</h2>
-        <span class="link" onclick="navigate('portfolio')">View All →</span>
-    </div>
-    <div class="portfolio" id="portfolioPreview"></div>
-</div>
-
-</section>
-
-<section class="page" id="profile">
-
-    <div class="profile-heading">
-        <h1>My Profile</h1>
-        <p>Manage your personal information and showcase your creative identity.</p>
-    </div>
-
-    <div class="profile-main-card">
-        <div class="profile-cover"></div>
-
-        <div class="profile-identity">
-            <div class="profile-avatar" id="profileAvatar">LS</div>
-
-            <div class="profile-identity-info">
-                <h2 id="profileDisplayName">Loading...</h2>
-                <p id="profileDisplayTitle">Creative Professional</p>
-                <p id="profileDisplayEmail"></p>
-                <span class="profile-badge">✦ Individual Account</span>
+    <div class="hero">
+        <div>
+            <div class="hero-eyebrow">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4L12 3z"/></svg>
+                Talent Studio Workspace
+            </div>
+            <h1 id="welcomeHeading">Welcome back!</h1>
+            <p>Showcase your creative portfolio, discover curated opportunities from organizations, and track every application in one place.</p>
+            <div class="hero-actions">
+                <button class="btn" type="button" onclick="openUpload()">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+                    Upload Work
+                </button>
+                <button class="btn btn-secondary" type="button" onclick="navigate('opportunities')">Explore Opportunities</button>
+                <button class="btn btn-ghost" type="button" onclick="navigate('profile')">Edit Profile</button>
             </div>
         </div>
 
-        <div class="profile-progress">
-            <div class="progress-top">
-                <span>Profile completion</span>
-                <span id="profileProgressText">0%</span>
+        <div class="hero-summary-card">
+            <small>Profile Strength</small>
+            <div class="hero-summary-row">
+                <strong id="heroProfilePct">0%</strong>
+                <span class="tag" id="heroAvailabilityTag">Available for Hire</span>
             </div>
-
             <div class="progress-track">
-                <div class="progress-fill" id="profileProgressFill"></div>
+                <div class="progress-fill" id="heroProfileBar"></div>
             </div>
-
-            <p class="profile-hint">Complete your details to build a stronger professional profile.</p>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:9px;margin-bottom:0;" id="heroProfileHint">Complete your profile to stand out to organizations.</p>
         </div>
     </div>
 
-    <div class="profile-form-card">
-
-        <div class="profile-section-title">
-            <div class="profile-section-icon">♙</div>
+    <div class="stats">
+        <div class="stat">
             <div>
-                <h2>Personal Information</h2>
-                <p>Update your basic account information.</p>
+                <div class="stat-label">Open Opportunities</div>
+                <div class="stat-value" id="oppCount">0</div>
+                <span class="stat-sub">Live from organizations</span>
+            </div>
+            <div class="stat-icon indigo">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
             </div>
         </div>
 
-        <form id="profileForm">
-
-            <div class="profile-form-grid">
-
-                <div class="profile-form-group">
-                    <label for="name">Full Name *</label>
-                    <input id="name" type="text" placeholder="Enter your full name" required>
-                </div>
-
-                <div class="profile-form-group">
-                    <label for="email">Email Address *</label>
-                    <input id="email" type="email" placeholder="Enter your email" required>
-                </div>
-
-                <div class="profile-form-group">
-                    <label for="title">Professional Title</label>
-                    <input id="title" type="text" placeholder="e.g. Photographer, Designer">
-                </div>
-
-                <div class="profile-form-group">
-                    <label for="category">Professional Category</label>
-                    <select id="category">
-                        <option value="">Select your category</option>
-                        <option value="Photography">Photography</option>
-                        <option value="Videography">Videography</option>
-                        <option value="Music">Music</option>
-                        <option value="Graphic Design">Graphic Design</option>
-                        <option value="Marketing">Marketing</option>
-                        <option value="Advertising">Advertising</option>
-                        <option value="Entertainment">Entertainment</option>
-                    </select>
-                </div>
-
-                <div class="profile-form-group full">
-                    <label for="bio">About Me</label>
-                    <textarea id="bio" rows="4" placeholder="Tell organizations about yourself, your interests and your creative journey."></textarea>
-                    <p class="profile-hint">Write a short introduction about your experience and interests.</p>
-                </div>
-
-                <div class="profile-form-group full">
-                    <label for="skills">Skills</label>
-                    <input id="skills" type="text" placeholder="Photography, Editing, Videography">
-                    <p class="profile-hint">Separate each skill using a comma.</p>
-                </div>
-
+        <div class="stat">
+            <div>
+                <div class="stat-label">Applications Sent</div>
+                <div class="stat-value" id="applicationCount">0</div>
+                <span class="stat-sub neutral">Tracked in studio</span>
             </div>
-
-            <div class="profile-form-actions">
-                <button class="profile-reset" type="button" onclick="resetProfileForm()">Reset</button>
-                <button class="btn profile-save" type="submit">✓ Save Changes</button>
+            <div class="stat-icon green">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
             </div>
+        </div>
 
-        </form>
+        <div class="stat">
+            <div>
+                <div class="stat-label">Saved Roles</div>
+                <div class="stat-value" id="savedCount">0</div>
+                <span class="stat-sub neutral">Bookmarked for later</span>
+            </div>
+            <div class="stat-icon rose">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </div>
+        </div>
+
+        <div class="stat">
+            <div>
+                <div class="stat-label">Portfolio Items</div>
+                <div class="stat-value" id="portfolioCount">0</div>
+                <span class="stat-sub">Showcased works</span>
+            </div>
+            <div class="stat-icon">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+            </div>
+        </div>
     </div>
 
+    <div class="grid-2-1">
+        <div class="panel" style="margin-bottom:0;">
+            <div class="panel-header">
+                <div>
+                    <h2>Recommended Opportunities</h2>
+                    <p>Matched with your creative profile and recent listings</p>
+                </div>
+                <button class="link" type="button" onclick="navigate('opportunities')">View all →</button>
+            </div>
+            <div class="opportunities two-col" id="recommended"></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0;">
+            <div class="panel-header">
+                <div>
+                    <h2>Recent Activity</h2>
+                    <p>Your latest studio updates</p>
+                </div>
+            </div>
+            <div class="activity-list" id="recentActivityList"></div>
+        </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px;">
+        <div class="panel-header">
+            <div>
+                <h2>Portfolio Showcase</h2>
+                <p>Click any project to preview or manage</p>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <button class="btn btn-secondary btn-sm" type="button" onclick="openUpload()">+ Add Work</button>
+                <button class="link" type="button" onclick="navigate('portfolio')">View all →</button>
+            </div>
+        </div>
+        <div class="portfolio" id="portfolioPreview"></div>
+    </div>
 </section>
 
+<!-- 2. PROFILE -->
+<section class="page" id="profile">
+    <div class="profile-shell">
+        <div class="page-header">
+            <div>
+                <h1>My Profile</h1>
+                <p>Manage your personal information, creative specialty, and public bio.</p>
+            </div>
+        </div>
+
+        <div class="profile-main-card">
+            <div class="profile-cover"></div>
+
+            <div class="profile-identity">
+                <div class="profile-identity-left">
+                    <div class="profile-avatar" id="profileAvatar">U</div>
+                    <div class="profile-identity-info">
+                        <h2 id="profileDisplayName">Loading...</h2>
+                        <p id="profileDisplayTitle">Creative Professional</p>
+                        <div class="profile-badges-row">
+                            <span class="profile-badge">✦ Individual Talent</span>
+                            <span class="profile-badge email-badge" id="profileDisplayEmail"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-progress">
+                <div class="progress-top">
+                    <span>Profile Completion</span>
+                    <span id="profileProgressText">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="profileProgressFill"></div>
+                </div>
+                <div class="profile-checklist" id="profileChecklist"></div>
+            </div>
+        </div>
+
+        <div class="profile-form-card">
+            <div class="profile-section-title">
+                <div class="profile-section-icon">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                </div>
+                <div>
+                    <h2>Personal Information</h2>
+                    <p>Changes are saved directly to your Creatup account.</p>
+                </div>
+            </div>
+
+            <form id="profileForm">
+                <div class="profile-form-grid">
+                    <div class="profile-form-group">
+                        <label for="name">Full Name *</label>
+                        <input id="name" type="text" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="profile-form-group">
+                        <label for="email">Email Address *</label>
+                        <input id="email" type="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="profile-form-group">
+                        <label for="title">Professional Title</label>
+                        <input id="title" type="text" placeholder="e.g. Photographer, Visual Designer">
+                    </div>
+
+                    <div class="profile-form-group">
+                        <label for="category">Primary Category</label>
+                        <select id="category">
+                            <option value="">Select your category</option>
+                            <option value="Photography">Photography</option>
+                            <option value="Videography">Videography</option>
+                            <option value="Music">Music</option>
+                            <option value="Graphic Design">Graphic Design</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Advertising">Advertising</option>
+                            <option value="Entertainment">Entertainment</option>
+                        </select>
+                    </div>
+
+                    <div class="profile-form-group full">
+                        <label for="bio">About Me</label>
+                        <textarea id="bio" rows="4" placeholder="Tell organizations about your creative experience, style, and goals."></textarea>
+                        <p class="profile-hint">A concise introduction helps organizations understand your strengths.</p>
+                    </div>
+
+                    <div class="profile-form-group full">
+                        <label for="skills">Skills</label>
+                        <input id="skills" type="text" placeholder="Photography, Editing, Color Grading">
+                        <p class="profile-hint">Separate skills with commas to display skill chips.</p>
+                        <div class="skills-preview" id="skillsPreview"></div>
+                    </div>
+                </div>
+
+                <div class="profile-form-actions">
+                    <button class="btn btn-secondary" type="button" onclick="resetProfileForm()">Reset Changes</button>
+                    <button class="btn" type="submit">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- 3. PORTFOLIO -->
 <section class="page" id="portfolio">
-<div class="panel">
-    <div class="panel-header">
-        <h2>My Portfolio</h2>
-        <button class="btn" onclick="openUpload()">+ Upload Work</button>
+    <div class="page-header">
+        <div>
+            <h1>My Portfolio</h1>
+            <p>Curate your creative projects with images, videos, and descriptions.</p>
+        </div>
+        <button class="btn" type="button" onclick="openUpload()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Upload Work
+        </button>
     </div>
 
-    <div class="portfolio" id="portfolioFull"></div>
-</div>
+    <div class="panel">
+        <div class="portfolio-filters" id="portfolioFilters"></div>
+        <div class="portfolio" id="portfolioFull"></div>
+    </div>
 </section>
 
+<!-- 4. OPPORTUNITIES -->
 <section class="page" id="opportunities">
-<div class="panel">
-    <div class="panel-header"><h2>Explore Opportunities</h2></div>
-
-    <div class="filters">
-        <select id="categoryFilter" onchange="renderOpportunities()">
-            <option value="">All Categories</option>
-            <option>Photography</option>
-            <option>Videography</option>
-            <option>Graphic Design</option>
-            <option>Music</option>
-            <option>Marketing</option>
-            <option>Advertising</option>
-        </select>
-
-        <select id="typeFilter" onchange="renderOpportunities()">
-            <option value="">All Types</option>
-            <option>Freelance</option>
-            <option>Project-Based</option>
-            <option>Part-Time</option>
-            <option>Full-Time</option>
-        </select>
+    <div class="page-header">
+        <div>
+            <h1>Explore Opportunities</h1>
+            <p>Discover active projects, freelance gigs, and roles posted by organizations.</p>
+        </div>
     </div>
 
-    <div class="opportunities" id="allOpportunities"></div>
-</div>
+    <div class="panel">
+        <div class="filters">
+            <select id="categoryFilter" onchange="renderOpportunities()">
+                <option value="">All Categories</option>
+                <option>Photography</option>
+                <option>Videography</option>
+                <option>Graphic Design</option>
+                <option>Music</option>
+                <option>Marketing</option>
+                <option>Advertising</option>
+                <option>Entertainment</option>
+            </select>
+
+            <select id="typeFilter" onchange="renderOpportunities()">
+                <option value="">All Work Types</option>
+                <option>Freelance</option>
+                <option>Project-Based</option>
+                <option>Part-Time</option>
+                <option>Full-Time</option>
+            </select>
+
+            <select id="sortFilter" onchange="renderOpportunities()">
+                <option value="newest">Sort: Newest</option>
+                <option value="deadline">Sort: Deadline Soonest</option>
+            </select>
+
+            <button class="btn btn-ghost btn-sm" type="button" onclick="resetOppFilters()">Reset Filters</button>
+
+            <span class="filter-meta" id="oppFilterMeta">0 opportunities</span>
+        </div>
+
+        <div class="opportunities" id="allOpportunities"></div>
+    </div>
 </section>
 
+<!-- 5. APPLICATIONS -->
 <section class="page" id="applications">
-<div class="panel">
-    <div class="panel-header"><h2>My Applications</h2></div>
-    <div id="applicationList"></div>
-</div>
+    <div class="page-header">
+        <div>
+            <h1>My Applications</h1>
+            <p>Review roles you have applied to and inspect opportunity details.</p>
+        </div>
+        <button class="btn btn-secondary" type="button" onclick="navigate('opportunities')">Browse More Roles</button>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Submitted Applications</h2>
+                <p id="appSummaryText">Loading your applications...</p>
+            </div>
+        </div>
+        <div id="applicationList"></div>
+    </div>
 </section>
 
+<!-- 6. SAVED -->
 <section class="page" id="saved">
-<div class="panel">
-    <div class="panel-header"><h2>Saved Opportunities</h2></div>
-    <div class="opportunities" id="savedList"></div>
-</div>
+    <div class="page-header">
+        <div>
+            <h1>Saved Opportunities</h1>
+            <p>Opportunities you bookmarked for review and quick application.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="opportunities" id="savedList"></div>
+    </div>
 </section>
 
+<!-- 7. MESSAGES -->
 <section class="page" id="messages">
-<div class="panel">
-    <div class="panel-header"><h2>Messages</h2></div>
-    <div class="activity-item"><div class="avatar">CH</div><div><b>Creative Hive</b><small>Interested in your graphic design portfolio.</small></div></div>
-    <div class="activity-item"><div class="avatar">PF</div><div><b>PixelFrame Agency</b><small>Can you share your availability?</small></div></div>
-    <div class="activity-item"><div class="avatar">SW</div><div><b>SoundWave Media</b><small>Thank you for applying!</small></div></div>
-</div>
+    <div class="page-header">
+        <div>
+            <h1>Messages</h1>
+            <p>Communicate directly with organizations interested in your talent.</p>
+        </div>
+    </div>
+
+    <div class="inbox-layout">
+        <div class="inbox-sidebar">
+            <div class="inbox-search">
+                <input id="threadSearch" placeholder="Search conversations..." oninput="renderThreads()">
+            </div>
+            <div class="thread-list" id="threadList"></div>
+        </div>
+
+        <div class="chat-pane">
+            <div class="chat-header" id="chatHeader"></div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-quick-replies">
+                <button class="chip-btn" type="button" onclick="sendQuickReply('I am available this week!')">I'm available this week</button>
+                <button class="chip-btn" type="button" onclick="sendQuickReply('Sharing my updated portfolio link shortly.')">Sharing portfolio</button>
+                <button class="chip-btn" type="button" onclick="sendQuickReply('Thank you! Looking forward to discussing details.')">Thank you!</button>
+            </div>
+            <form class="chat-composer" id="chatForm">
+                <input id="chatInput" placeholder="Write a message..." autocomplete="off">
+                <button class="btn" type="submit">Send</button>
+            </form>
+        </div>
+    </div>
 </section>
 
+<!-- 8. SCHEDULE -->
 <section class="page" id="schedule">
-<div class="panel">
-    <div class="panel-header"><h2>My Schedule</h2></div>
-    <h3>Upcoming Events</h3>
-    <div class="activity-item">📅 Photography Interview – 20 Jan 2027</div>
-    <div class="activity-item">📅 Creative Hive Meeting – 22 Jan 2027</div>
-    <div class="activity-item">📅 Portfolio Review – 25 Jan 2027</div>
-</div>
+    <div class="page-header">
+        <div>
+            <h1>My Schedule</h1>
+            <p>Keep track of interviews, client briefings, and portfolio reviews.</p>
+        </div>
+        <button class="btn" type="button" onclick="openScheduleModal()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add Event
+        </button>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div style="display:flex;gap:8px;">
+                <button class="chip-btn active" id="schedTabUpcoming" type="button" onclick="setScheduleFilter('upcoming')">Upcoming</button>
+                <button class="chip-btn" id="schedTabAll" type="button" onclick="setScheduleFilter('all')">All Events</button>
+            </div>
+        </div>
+        <div class="schedule-list" id="scheduleList"></div>
+    </div>
 </section>
 
+<!-- 9. SETTINGS -->
 <section class="page" id="settings">
-<div class="panel">
-    <div class="panel-header"><h2>Settings</h2></div>
-    <div class="form-group"><label>Email Notifications</label><input type="checkbox" checked></div>
-    <div class="form-group"><label>Profile Visibility</label><select><option>Public</option><option>Private</option></select></div>
-    <button class="btn" onclick="toast('Settings saved!')">Save Settings</button>
-</div>
+    <div class="page-header">
+        <div>
+            <h1>Settings</h1>
+            <p>Customize notifications, profile visibility, and work availability.</p>
+        </div>
+    </div>
+
+    <div class="settings-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Notifications & Alerts</h2>
+                    <p>Choose what updates you receive</p>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Email Notifications</strong>
+                    <span>Receive weekly digests and application confirmations</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="setEmailNotif" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Opportunity Match Alerts</strong>
+                    <span>Highlight new roles matching your category & skills</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="setOppAlerts" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Message Alerts</strong>
+                    <span>Show unread counter badges for organization replies</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="setMsgAlerts" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Visibility & Availability</h2>
+                    <p>Control how organizations discover you</p>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="setVisibility">Profile Visibility</label>
+                <select id="setVisibility">
+                    <option value="Public">Public — Visible to all organizations</option>
+                    <option value="Organizations Only">Organizations Only</option>
+                    <option value="Private">Private — Only when you apply</option>
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="setAvailability">Work Availability Badge</label>
+                <select id="setAvailability">
+                    <option value="Available for Hire">Available for Hire</option>
+                    <option value="Open to Freelance">Open to Freelance</option>
+                    <option value="Booked / Busy">Booked / Busy</option>
+                </select>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+                <button class="btn" type="button" onclick="saveSettings()">Save Preferences</button>
+            </div>
+        </div>
+    </div>
 </section>
 
 </div>
 </main>
 </div>
 
+<!-- UPLOAD PORTFOLIO MODAL -->
 <div class="modal" id="uploadModal">
-<div class="modal-content">
-    <button class="close" onclick="closeUpload()">×</button>
-    <h2>Upload Portfolio Work</h2>
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h2>Upload Portfolio Work</h2>
+                <p style="font-size:12.5px;color:var(--muted);">Add a new creative piece to your studio showcase.</p>
+            </div>
+            <button class="close" type="button" onclick="closeUpload()">×</button>
+        </div>
 
-    <form id="uploadForm">
-        <input id="workTitle" placeholder="Work Title" required>
-        <select id="workCategory" required>
-            <option value="">Select Category</option>
-            <option>Photography</option>
-            <option>Videography</option>
-            <option>Graphic Design</option>
-            <option>Music</option>
-            <option>Marketing</option>
-            <option>Advertising</option>
-        </select>
-        <textarea id="workDescription" placeholder="Description" rows="3"></textarea>
-        <input type="file" id="workFile" accept="image/*,video/*">
-        <button class="btn" type="submit">Upload Work</button>
-    </form>
+        <form id="uploadForm">
+            <div class="field-group">
+                <label for="workTitle">Work Title *</label>
+                <input id="workTitle" placeholder="e.g. Editorial Fashion Shoot" required>
+            </div>
+            <div class="field-group">
+                <label for="workCategory">Category *</label>
+                <select id="workCategory" required>
+                    <option value="">Select Category</option>
+                    <option>Photography</option>
+                    <option>Videography</option>
+                    <option>Graphic Design</option>
+                    <option>Music</option>
+                    <option>Marketing</option>
+                    <option>Advertising</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label for="workDescription">Description</label>
+                <textarea id="workDescription" placeholder="Describe your creative process, tools, or client impact..." rows="3"></textarea>
+            </div>
+            <div class="field-group">
+                <label for="workFile">Media File (Image or Video)</label>
+                <input type="file" id="workFile" accept="image/*,video/*">
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+                <button class="btn btn-secondary" type="button" onclick="closeUpload()">Cancel</button>
+                <button class="btn" type="submit">Publish Work</button>
+            </div>
+        </form>
+    </div>
 </div>
+
+<!-- OPPORTUNITY DETAIL MODAL -->
+<div class="modal" id="opportunityModal">
+    <div class="modal-content wide">
+        <div class="modal-header">
+            <div>
+                <span class="tag" id="modalOppCategory">Category</span>
+                <h2 id="modalOppTitle" style="margin-top:8px;">Opportunity Title</h2>
+                <p id="modalOppOrg" style="font-size:13px;color:var(--muted);margin-top:2px;"></p>
+            </div>
+            <button class="close" type="button" onclick="closeOppModal()">×</button>
+        </div>
+
+        <div class="tags" id="modalOppMetaTags" style="margin-bottom:14px;"></div>
+
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+            <strong style="font-size:12.5px;display:block;margin-bottom:6px;">Role Description</strong>
+            <p id="modalOppDesc" style="font-size:13.5px;color:var(--ink-secondary);white-space:pre-line;"></p>
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <strong style="font-size:12.5px;display:block;margin-bottom:8px;">Required Skills</strong>
+            <div class="tags" id="modalOppSkills"></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:16px;">
+            <button class="btn btn-secondary" type="button" id="modalOppSaveBtn">Save Role</button>
+            <button class="btn" type="button" id="modalOppApplyBtn">Apply Now</button>
+        </div>
+    </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- PORTFOLIO PREVIEW MODAL -->
+<div class="modal" id="portfolioPreviewModal">
+    <div class="modal-content wide">
+        <div class="modal-header">
+            <div>
+                <span class="tag" id="previewWorkCategory">Category</span>
+                <h2 id="previewWorkTitle" style="margin-top:8px;">Project Title</h2>
+            </div>
+            <button class="close" type="button" onclick="closePortfolioPreview()">×</button>
+        </div>
+        <div class="preview-media-box" id="previewMediaBox"></div>
+        <p id="previewWorkDesc" style="font-size:13.5px;color:var(--ink-secondary);margin-bottom:16px;"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <button class="btn btn-danger-soft btn-sm" type="button" id="deleteWorkBtn">Delete Project</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="closePortfolioPreview()">Close</button>
+        </div>
+    </div>
+</div>
 
+<!-- ADD SCHEDULE EVENT MODAL -->
+<div class="modal" id="scheduleModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h2>Add Schedule Event</h2>
+                <p style="font-size:12.5px;color:var(--muted);">Add an interview, shoot, or review reminder.</p>
+            </div>
+            <button class="close" type="button" onclick="closeScheduleModal()">×</button>
+        </div>
+        <form id="scheduleForm">
+            <div class="field-group">
+                <label for="schedTitle">Event Title *</label>
+                <input id="schedTitle" placeholder="e.g. Portfolio Review with Studio X" required>
+            </div>
+            <div class="field-group">
+                <label for="schedDate">Date *</label>
+                <input id="schedDate" type="date" required>
+            </div>
+            <div class="field-group">
+                <label for="schedTime">Time</label>
+                <input id="schedTime" type="time" value="10:30">
+            </div>
+            <div class="field-group">
+                <label for="schedNote">Location / Meeting Link</label>
+                <input id="schedNote" placeholder="e.g. Google Meet / Bengaluru Studio">
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button class="btn btn-secondary" type="button" onclick="closeScheduleModal()">Cancel</button>
+                <button class="btn" type="submit">Add to Schedule</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast">
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+    <span id="toastText"></span>
+</div>
 
 <script>
+const API_BASE = "http://localhost:5000/api";
+
 let opportunities = [];
 let applications = [];
 let saved = [];
-
-let portfolio = [
-    {title:"Photography Project",icon:"📸"},
-    {title:"Creative Design",icon:"🎨"},
-    {title:"Videography",icon:"🎬"},
-    {title:"Visual Art",icon:"🖼️"}
-];
-
+let currentUser = null;
 let originalProfile = null;
 let searchQuery = "";
+let portfolioCategory = "All";
+let scheduleFilter = "upcoming";
+let activeThreadId = "t1";
+let toastTimer = null;
+
+const defaultPortfolio = [
+    { id: "p1", title: "Editorial Portrait Series", category: "Photography", description: "Natural light studio portrait series focused on expressive composition." },
+    { id: "p2", title: "Brand Identity System", category: "Graphic Design", description: "Minimalist visual identity and typography package for an indie label." },
+    { id: "p3", title: "Short Documentary Reel", category: "Videography", description: "2-minute behind-the-scenes creative process short film." },
+    { id: "p4", title: "Campaign Key Visuals", category: "Advertising", description: "Social-first launch visuals designed for high engagement." }
+];
+
+let portfolio = loadLocal("creatup_portfolio", defaultPortfolio);
+
+let activityFeed = loadLocal("creatup_activity", [
+    { text: "Studio workspace initialized", time: "Just now", type: "spark" },
+    { text: "Profile viewed by PixelFrame Agency", time: "2 hours ago", type: "eye" },
+    { text: "Creative Hive saved your portfolio", time: "Yesterday", type: "bookmark" }
+]);
+
+let notifications = loadLocal("creatup_notifications", [
+    { id: "n1", title: "PixelFrame Agency viewed your profile", time: "2h ago", unread: true },
+    { id: "n2", title: "New photography opportunities posted", time: "5h ago", unread: true },
+    { id: "n3", title: "Creative Hive sent you a message", time: "1d ago", unread: true }
+]);
+
+let threads = loadLocal("creatup_threads", [
+    {
+        id: "t1",
+        org: "Creative Hive",
+        initials: "CH",
+        role: "Design Studio",
+        unread: true,
+        messages: [
+            { sender: "them", text: "Hi! We loved your brand identity work in your portfolio.", time: "10:15 AM" },
+            { sender: "them", text: "Are you open for a 3-week freelance visual campaign?", time: "10:16 AM" }
+        ]
+    },
+    {
+        id: "t2",
+        org: "PixelFrame Agency",
+        initials: "PF",
+        role: "Production House",
+        unread: true,
+        messages: [
+            { sender: "them", text: "Can you share your availability for an upcoming event shoot?", time: "Yesterday" }
+        ]
+    },
+    {
+        id: "t3",
+        org: "SoundWave Media",
+        initials: "SW",
+        role: "Audio & Media",
+        unread: false,
+        messages: [
+            { sender: "them", text: "Thank you for applying! Our team is reviewing portfolios this week.", time: "2 days ago" }
+        ]
+    }
+]);
+
+let scheduleEvents = loadLocal("creatup_schedule", [
+    { id: "s1", title: "Photography Discovery Call", date: "2027-01-20", time: "11:00", note: "Video Call · PixelFrame Agency", done: false },
+    { id: "s2", title: "Creative Hive Project Kickoff", date: "2027-01-22", time: "15:30", note: "Google Meet", done: false },
+    { id: "s3", title: "Portfolio Review Session", date: "2027-01-25", time: "10:00", note: "Online Studio Review", done: false }
+]);
+
+let userSettings = loadLocal("creatup_settings", {
+    emailNotif: true,
+    oppAlerts: true,
+    msgAlerts: true,
+    visibility: "Public",
+    availability: "Available for Hire"
+});
+
+function loadLocal(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+    } catch {
+        return JSON.parse(JSON.stringify(fallback));
+    }
+}
+
+function saveLocal(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+        // Ignore storage quota errors for large media previews
+    }
+}
 
 function getToken() {
     return localStorage.getItem("token");
@@ -1270,62 +2970,133 @@ function authHeaders() {
     };
 }
 
-/* NAVIGATION */
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[ch]);
+}
 
+function getInitials(name) {
+    return String(name || "U")
+        .trim()
+        .split(/\s+/)
+        .map(part => part[0])
+        .join("")
+        .substring(0, 2)
+        .toUpperCase() || "U";
+}
+
+function toggleMobileSidebar(open) {
+    document.getElementById("sidebar").classList.toggle("open", open);
+    document.getElementById("sidebarBackdrop").classList.toggle("show", open);
+}
+
+/* NAVIGATION */
 function navigate(page) {
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-
     const selectedPage = document.getElementById(page);
     if (!selectedPage) return;
 
     selectedPage.classList.add("active");
-
     document.querySelectorAll(".menu a").forEach(a => a.classList.remove("active"));
     document.querySelector(`[data-page="${page}"]`)?.classList.add("active");
+
+    toggleMobileSidebar(false);
 
     if (page === "opportunities") renderOpportunities();
     if (page === "saved") renderSaved();
     if (page === "applications") renderApplications();
     if (page === "portfolio") renderPortfolio();
+    if (page === "messages") renderInbox();
+    if (page === "schedule") renderSchedule();
 
-    window.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 document.querySelectorAll("[data-page]").forEach(link => {
     link.addEventListener("click", () => navigate(link.dataset.page));
 });
 
-/* SAFE TEXT DISPLAY */
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
+/* ACTIVITY LOGGING */
+function pushActivity(text, type = "spark") {
+    activityFeed.unshift({ text, time: "Just now", type });
+    activityFeed = activityFeed.slice(0, 6);
+    saveLocal("creatup_activity", activityFeed);
+    renderRecentActivity();
 }
 
-/* LOAD SAVED AND APPLIED ACTIVITY */
+function renderRecentActivity() {
+    const iconSvg = type => {
+        if (type === "apply") return '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>';
+        if (type === "bookmark") return '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+        if (type === "eye") return '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        return '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4L12 3z"/></svg>';
+    };
 
+    document.getElementById("recentActivityList").innerHTML = activityFeed.map(item => `
+        <div class="activity-item">
+            <div class="activity-icon">${iconSvg(item.type)}</div>
+            <div>
+                <div>${escapeHTML(item.text)}</div>
+                <small>${escapeHTML(item.time)}</small>
+            </div>
+        </div>
+    `).join("");
+}
+
+/* NOTIFICATIONS */
+function renderNotifications() {
+    const unreadCount = notifications.filter(n => n.unread).length;
+    document.getElementById("notifDot").classList.toggle("hidden", unreadCount === 0);
+
+    document.getElementById("notifList").innerHTML = notifications.length
+        ? notifications.map(n => `
+            <div class="notif-item ${n.unread ? "unread" : ""}">
+                <div>
+                    <div>${escapeHTML(n.title)}</div>
+                    <small>${escapeHTML(n.time)}</small>
+                </div>
+            </div>
+        `).join("")
+        : `<p style="font-size:12.5px;color:var(--muted);padding:12px 4px;">You are all caught up.</p>`;
+}
+
+function toggleNotifications() {
+    document.getElementById("notifPopover").classList.toggle("show");
+}
+
+function markAllNotificationsRead() {
+    notifications = notifications.map(n => ({ ...n, unread: false }));
+    saveLocal("creatup_notifications", notifications);
+    renderNotifications();
+    toast("Notifications marked as read");
+}
+
+document.addEventListener("click", (e) => {
+    const pop = document.getElementById("notifPopover");
+    const btn = document.getElementById("notifBtn");
+    if (pop.classList.contains("show") && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.remove("show");
+    }
+});
+
+/* OPPORTUNITIES & ACTIVITY */
 async function loadActivity() {
-    const response = await fetch(
-        "http://localhost:5000/api/auth/activity",
-        {
-            method: "GET",
-            headers: authHeaders()
-        }
-    );
+    const response = await fetch(`${API_BASE}/auth/activity`, {
+        method: "GET",
+        headers: authHeaders()
+    });
 
     const data = await response.json();
-
     if (!response.ok) {
         throw new Error(data.message || "Unable to load saved activity");
     }
 
     saved = (data.saved || []).map(id => String(id));
-
     const appliedIds = (data.applied || []).map(id => String(id));
 
     applications = appliedIds
@@ -1340,24 +3111,19 @@ async function loadActivity() {
 }
 
 function updateActivityCounts() {
-    document.getElementById("applicationCount").textContent =
-        applications.length;
+    document.getElementById("applicationCount").textContent = applications.length;
+    document.getElementById("savedCount").textContent = saved.length;
+    document.getElementById("navOppBadge").textContent = opportunities.length;
+    document.getElementById("navAppBadge").textContent = applications.length;
+    document.getElementById("navSavedBadge").textContent = saved.length;
 }
 
-/* LOAD OPPORTUNITIES FROM MONGODB */
-
 async function loadOpportunities() {
-    document.getElementById("allOpportunities").innerHTML =
-        "<p>Loading opportunities...</p>";
-
-    document.getElementById("recommended").innerHTML =
-        "<p>Loading opportunities...</p>";
+    document.getElementById("allOpportunities").innerHTML = "<p style='color:var(--muted);'>Loading opportunities...</p>";
+    document.getElementById("recommended").innerHTML = "<p style='color:var(--muted);'>Loading recommendations...</p>";
 
     try {
-        const response = await fetch(
-            "http://localhost:5000/api/opportunities/browse"
-        );
-
+        const response = await fetch(`${API_BASE}/opportunities/browse`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -1370,84 +3136,83 @@ async function loadOpportunities() {
             title: o.title || "Untitled Opportunity",
             category: o.category || "Other",
             type: o.workType || "Not specified",
-            location: o.location || "Not specified",
+            location: o.location || "Remote / Flexible",
+            rawDeadline: o.deadline ? new Date(o.deadline).getTime() : Number.MAX_SAFE_INTEGER,
             deadline: o.deadline
-                ? new Date(o.deadline).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric"
-                })
-                : "Not specified",
+                ? new Date(o.deadline).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+                : "Flexible",
             budget: o.budget || "",
-            description: o.description || "",
+            description: o.description || "No description provided.",
             skills: o.skills || ""
         }));
 
-        document.getElementById("oppCount").textContent =
-            opportunities.length;
-
+        document.getElementById("oppCount").textContent = opportunities.length;
         await loadActivity();
-
     } catch (error) {
         console.error("LOAD OPPORTUNITIES ERROR:", error);
-
-        document.getElementById("allOpportunities").innerHTML =
-            "<p>Unable to load opportunities. Please check your backend connection.</p>";
-
-        document.getElementById("recommended").innerHTML =
-            "<p>No recommendations available.</p>";
-
-        document.getElementById("savedList").innerHTML =
-            "<p>Unable to load saved opportunities.</p>";
-
-        document.getElementById("applicationList").innerHTML =
-            "<p>Unable to load applications.</p>";
-
+        const errHtml = `<div class="empty-state"><h3>Unable to load opportunities</h3><p>Check that the backend server is running on port 5000.</p></div>`;
+        document.getElementById("allOpportunities").innerHTML = errHtml;
+        document.getElementById("recommended").innerHTML = errHtml;
+        document.getElementById("savedList").innerHTML = errHtml;
+        document.getElementById("applicationList").innerHTML = "<p style='color:var(--muted);'>Unable to load applications.</p>";
         toast(error.message || "Unable to load opportunities");
     }
 }
 
-/* OPPORTUNITY CARD */
-
 function opportunityCard(o) {
     const isSaved = saved.includes(String(o.id));
     const isApplied = applications.some(a => String(a.id) === String(o.id));
+    const orgInit = getInitials(o.org);
 
     return `
     <div class="opportunity">
-        <button class="bookmark ${isSaved ? 'saved' : ''}"
-            onclick="toggleSave('${escapeHTML(o.id)}')">
-            ${isSaved ? '♥' : '♡'}
-        </button>
+        <div class="opp-top">
+            <div class="opp-org-wrap">
+                <div class="org-badge">${escapeHTML(orgInit)}</div>
+                <div style="min-width:0;">
+                    <div class="org">${escapeHTML(o.org)}</div>
+                    <div class="opp-posted">${escapeHTML(o.type)}</div>
+                </div>
+            </div>
+            <button class="bookmark ${isSaved ? "saved" : ""}" type="button" onclick="toggleSave('${escapeHTML(o.id)}')" aria-label="Bookmark opportunity">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+        </div>
 
-        <div class="org">${escapeHTML(o.org)}</div>
         <h3>${escapeHTML(o.title)}</h3>
+        <p class="opp-desc">${escapeHTML(o.description)}</p>
 
         <div class="tags">
             <span class="tag">${escapeHTML(o.category)}</span>
-            <span class="tag">${escapeHTML(o.type)}</span>
+            ${o.budget ? `<span class="tag secondary">${escapeHTML(o.budget)}</span>` : ""}
         </div>
 
         <div class="details">
-            📍 ${escapeHTML(o.location)}<br>
-            📅 Apply by ${escapeHTML(o.deadline)}
+            <div class="detail-line">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${escapeHTML(o.location)}
+            </div>
+            <div class="detail-line">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Apply by ${escapeHTML(o.deadline)}
+            </div>
         </div>
 
-        <button class="apply"
-            onclick="applyOpportunity('${escapeHTML(o.id)}')"
-            ${isApplied ? "disabled" : ""}>
-            ${isApplied ? 'Applied ✓' : 'Apply Now'}
-        </button>
+        <div class="opp-actions">
+            <button class="btn btn-secondary btn-sm" type="button" onclick="openOppModal('${escapeHTML(o.id)}')">Details</button>
+            <button class="apply" type="button" onclick="applyOpportunity('${escapeHTML(o.id)}')" ${isApplied ? "disabled" : ""}>
+                ${isApplied ? "Applied ✓" : "Apply Now"}
+            </button>
+        </div>
     </div>`;
 }
-
-/* RENDER OPPORTUNITIES */
 
 function renderOpportunities() {
     const category = document.getElementById("categoryFilter").value;
     const type = document.getElementById("typeFilter").value;
+    const sort = document.getElementById("sortFilter").value;
 
-    const filtered = opportunities.filter(o =>
+    let filtered = opportunities.filter(o =>
         (!category || o.category === category) &&
         (!type || o.type === type) &&
         (
@@ -1460,41 +3225,70 @@ function renderOpportunities() {
         )
     );
 
-    document.getElementById("allOpportunities").innerHTML =
-        filtered.length
+    if (sort === "deadline") {
+        filtered = [...filtered].sort((a, b) => a.rawDeadline - b.rawDeadline);
+    }
+
+    document.getElementById("oppFilterMeta").textContent =
+        `${filtered.length} ${filtered.length === 1 ? "opportunity" : "opportunities"}`;
+
+    document.getElementById("allOpportunities").innerHTML = filtered.length
         ? filtered.map(opportunityCard).join("")
-        : "<p>No opportunities found.</p>";
+        : `<div class="empty-state"><h3>No matching opportunities</h3><p>Try clearing your search or adjusting category and type filters.</p><button class="btn btn-secondary btn-sm" type="button" onclick="resetOppFilters()">Reset Filters</button></div>`;
 }
 
-/* APPLY FOR OPPORTUNITY */
+function resetOppFilters() {
+    document.getElementById("categoryFilter").value = "";
+    document.getElementById("typeFilter").value = "";
+    document.getElementById("sortFilter").value = "newest";
+    clearGlobalSearch(false);
+    renderOpportunities();
+}
+
+function renderRecommended() {
+    const userCat = (currentUser?.category || "").toLowerCase();
+    const userSkills = (currentUser?.skills || "")
+        .toLowerCase()
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+    const scored = [...opportunities].sort((a, b) => {
+        const score = o => {
+            let pts = 0;
+            if (userCat && o.category.toLowerCase() === userCat) pts += 3;
+            const hay = `${o.title} ${o.skills} ${o.description}`.toLowerCase();
+            userSkills.forEach(sk => { if (hay.includes(sk)) pts += 1; });
+            return pts;
+        };
+        return score(b) - score(a);
+    });
+
+    const recommended = scored.slice(0, 4);
+    document.getElementById("recommended").innerHTML = recommended.length
+        ? recommended.map(opportunityCard).join("")
+        : `<div class="empty-state"><h3>No opportunities posted yet</h3><p>Check back soon for new creative listings.</p></div>`;
+}
 
 async function applyOpportunity(id) {
     id = String(id);
-
     if (applications.some(a => String(a.id) === id)) {
-        toast("You have already applied!");
+        toast("You have already applied to this role.");
         return;
     }
 
     const opportunity = opportunities.find(o => String(o.id) === id);
-
     if (!opportunity) {
         toast("Opportunity not found.");
         return;
     }
 
     try {
-        const response = await fetch(
-            "http://localhost:5000/api/auth/activity/apply",
-            {
-                method: "POST",
-                headers: authHeaders(),
-                body: JSON.stringify({
-                    opportunityId: id
-                })
-            }
-        );
-
+        const response = await fetch(`${API_BASE}/auth/activity/apply`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ opportunityId: id })
+        });
         const data = await response.json();
 
         if (!response.ok) {
@@ -1502,120 +3296,206 @@ async function applyOpportunity(id) {
         }
 
         applications.push(opportunity);
-
         updateActivityCounts();
         renderOpportunities();
         renderRecommended();
+        renderSaved();
         renderApplications();
-
+        pushActivity(`Applied to "${opportunity.title}" at ${opportunity.org}`, "apply");
         toast("Application submitted successfully!");
-
     } catch (error) {
         console.error("APPLY ERROR:", error);
         toast(error.message || "Unable to apply");
     }
 }
 
-/* RENDER APPLICATIONS */
-
 function renderApplications() {
     const list = document.getElementById("applicationList");
+    document.getElementById("appSummaryText").textContent =
+        `${applications.length} ${applications.length === 1 ? "application" : "applications"} submitted`;
 
     if (!applications.length) {
-        list.innerHTML =
-            "<p>No applications yet. Explore opportunities and apply!</p>";
+        list.innerHTML = `<div class="empty-state"><h3>No applications yet</h3><p>Explore active opportunities and apply with one click.</p><button class="btn btn-sm" type="button" onclick="navigate('opportunities')">Explore Opportunities</button></div>`;
         return;
     }
 
     list.innerHTML = applications.map(o => `
-        <div class="application">
-            <div>
-                <b>${escapeHTML(o.title)}</b><br>
-                ${escapeHTML(o.org)}
+        <div class="application-row">
+            <div class="application-main">
+                <div class="org-badge">${escapeHTML(getInitials(o.org))}</div>
+                <div class="application-meta">
+                    <strong>${escapeHTML(o.title)}</strong>
+                    <span>${escapeHTML(o.org)} · ${escapeHTML(o.category)} · ${escapeHTML(o.type)} · Deadline ${escapeHTML(o.deadline)}</span>
+                </div>
             </div>
-            <span class="status">Applied</span>
+            <div class="application-right">
+                <span class="status">Applied ✓</span>
+                <button class="btn btn-secondary btn-sm" type="button" onclick="openOppModal('${escapeHTML(o.id)}')">View</button>
+            </div>
         </div>
     `).join("");
 }
 
-/* SAVE OR UNSAVE OPPORTUNITY */
-
 async function toggleSave(id) {
     id = String(id);
-
     const currentlySaved = saved.includes(id);
 
     try {
-        const response = await fetch(
-            "http://localhost:5000/api/auth/activity/save",
-            {
-                method: "POST",
-                headers: authHeaders(),
-                body: JSON.stringify({
-                    opportunityId: id,
-                    saved: !currentlySaved
-                })
-            }
-        );
-
+        const response = await fetch(`${API_BASE}/auth/activity/save`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ opportunityId: id, saved: !currentlySaved })
+        });
         const data = await response.json();
-
         if (!response.ok) {
             throw new Error(data.message || "Unable to update saved opportunities");
         }
 
+        const opp = opportunities.find(o => o.id === id);
         if (currentlySaved) {
             saved = saved.filter(x => x !== id);
             toast("Removed from saved opportunities");
         } else {
             saved.push(id);
+            if (opp) pushActivity(`Saved "${opp.title}"`, "bookmark");
             toast("Opportunity saved!");
         }
 
+        updateActivityCounts();
         renderOpportunities();
         renderRecommended();
         renderSaved();
-
     } catch (error) {
         console.error("SAVE ERROR:", error);
         toast(error.message || "Unable to save opportunity");
     }
 }
 
-/* RENDER SAVED OPPORTUNITIES */
-
 function renderSaved() {
     const list = opportunities.filter(o => saved.includes(String(o.id)));
-
-    document.getElementById("savedList").innerHTML =
-        list.length
+    document.getElementById("savedList").innerHTML = list.length
         ? list.map(opportunityCard).join("")
-        : "<p>No saved opportunities.</p>";
+        : `<div class="empty-state"><h3>No saved opportunities</h3><p>Bookmark roles while browsing so you can review and apply later.</p><button class="btn btn-secondary btn-sm" type="button" onclick="navigate('opportunities')">Explore Roles</button></div>`;
 }
 
-/* RECOMMENDED */
+/* OPPORTUNITY DETAIL MODAL */
+function openOppModal(id) {
+    const o = opportunities.find(item => String(item.id) === String(id));
+    if (!o) return;
 
-function renderRecommended() {
-    const recommended = opportunities.slice(0, 3);
+    const isSaved = saved.includes(String(o.id));
+    const isApplied = applications.some(a => String(a.id) === String(o.id));
 
-    document.getElementById("recommended").innerHTML =
-        recommended.length
-        ? recommended.map(opportunityCard).join("")
-        : "<p>No opportunities available yet.</p>";
+    document.getElementById("modalOppCategory").textContent = o.category;
+    document.getElementById("modalOppTitle").textContent = o.title;
+    document.getElementById("modalOppOrg").textContent = o.org;
+    document.getElementById("modalOppDesc").textContent = o.description;
+
+    const metaTags = [
+        o.type,
+        o.location,
+        `Deadline: ${o.deadline}`,
+        ...(o.budget ? [`Budget: ${o.budget}`] : [])
+    ];
+    document.getElementById("modalOppMetaTags").innerHTML = metaTags
+        .map(t => `<span class="tag secondary">${escapeHTML(t)}</span>`)
+        .join("");
+
+    const skillList = o.skills
+        ? o.skills.split(",").map(s => s.trim()).filter(Boolean)
+        : ["General Creative"];
+    document.getElementById("modalOppSkills").innerHTML = skillList
+        .map(s => `<span class="tag">${escapeHTML(s)}</span>`)
+        .join("");
+
+    const saveBtn = document.getElementById("modalOppSaveBtn");
+    saveBtn.textContent = isSaved ? "Saved ♥" : "Save Role";
+    saveBtn.onclick = async () => {
+        await toggleSave(o.id);
+        openOppModal(o.id);
+    };
+
+    const applyBtn = document.getElementById("modalOppApplyBtn");
+    applyBtn.disabled = isApplied;
+    applyBtn.textContent = isApplied ? "Applied ✓" : "Apply Now";
+    applyBtn.onclick = async () => {
+        await applyOpportunity(o.id);
+        openOppModal(o.id);
+    };
+
+    document.getElementById("opportunityModal").classList.add("show");
+}
+
+function closeOppModal() {
+    document.getElementById("opportunityModal").classList.remove("show");
 }
 
 /* PORTFOLIO */
+function renderPortfolioFilters() {
+    const cats = ["All", "Photography", "Videography", "Graphic Design", "Music", "Marketing", "Advertising"];
+    document.getElementById("portfolioFilters").innerHTML = cats.map(c => `
+        <button class="chip-btn ${portfolioCategory === c ? "active" : ""}" type="button" onclick="setPortfolioCategory('${c}')">${c}</button>
+    `).join("");
+}
+
+function setPortfolioCategory(cat) {
+    portfolioCategory = cat;
+    renderPortfolioFilters();
+    renderPortfolio();
+}
+
+function safeMediaUrl(url, kind) {
+    const str = String(url || "");
+    if (kind === "image" && str.startsWith("data:image/")) return escapeHTML(str);
+    if (kind === "video" && str.startsWith("data:video/")) return escapeHTML(str);
+    return "";
+}
+
+function portfolioCardHTML(w, index) {
+    const gradClass = `grad-${index % 4}`;
+    let mediaMarkup = `<svg class="icon icon-lg" style="width:36px;height:36px;opacity:0.9;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>`;
+    const safeUrl = safeMediaUrl(w.mediaUrl, w.mediaType);
+    if (w.mediaType === "image" && safeUrl) {
+        mediaMarkup = `<img src="${safeUrl}" alt="${escapeHTML(w.title)}">`;
+    } else if (w.mediaType === "video" && safeUrl) {
+        mediaMarkup = `<video src="${safeUrl}" muted></video>`;
+    }
+
+    return `
+    <div class="work-card">
+        <div class="work-thumb ${gradClass}" onclick="openPortfolioPreview('${escapeHTML(w.id)}')">
+            ${mediaMarkup}
+            <div class="work-thumb-overlay">
+                <span>Preview</span>
+                <span>${escapeHTML(w.category)}</span>
+            </div>
+        </div>
+        <div class="work-body">
+            <div class="work-meta">
+                <strong>${escapeHTML(w.title)}</strong>
+                <span>${escapeHTML(w.category)}</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="openPortfolioPreview('${escapeHTML(w.id)}')">View</button>
+        </div>
+    </div>`;
+}
 
 function renderPortfolio() {
-    const html = portfolio.map(w => `
-        <div class="work">
-            ${w.icon || ""}
-            <span>${escapeHTML(w.title)}</span>
-        </div>
-    `).join("");
+    renderPortfolioFilters();
+    document.getElementById("portfolioCount").textContent = portfolio.length;
 
-    document.getElementById("portfolioFull").innerHTML = html;
-    document.getElementById("portfolioPreview").innerHTML = html;
+    const previewItems = portfolio.slice(0, 4);
+    document.getElementById("portfolioPreview").innerHTML = previewItems.length
+        ? previewItems.map((w, i) => portfolioCardHTML(w, i)).join("")
+        : `<div class="empty-state"><h3>No portfolio works yet</h3><p>Upload your best photography, design, or video projects.</p></div>`;
+
+    const filtered = portfolioCategory === "All"
+        ? portfolio
+        : portfolio.filter(w => w.category === portfolioCategory);
+
+    document.getElementById("portfolioFull").innerHTML = filtered.length
+        ? filtered.map((w, i) => portfolioCardHTML(w, i)).join("")
+        : `<div class="empty-state"><h3>No projects in ${escapeHTML(portfolioCategory)}</h3><p>Upload a new work or switch categories.</p></div>`;
 }
 
 function openUpload() {
@@ -1628,62 +3508,105 @@ function closeUpload() {
 
 document.getElementById("uploadForm").addEventListener("submit", function(e) {
     e.preventDefault();
-
-    const title = document.getElementById("workTitle").value;
+    const title = document.getElementById("workTitle").value.trim();
     const category = document.getElementById("workCategory").value;
+    const description = document.getElementById("workDescription").value.trim();
     const file = document.getElementById("workFile").files[0];
 
-    let icon = "🎨";
+    const addItem = (mediaUrl = "", mediaType = "") => {
+        portfolio.unshift({
+            id: "p_" + Date.now(),
+            title,
+            category,
+            description: description || "Creative project showcased in studio.",
+            mediaUrl,
+            mediaType
+        });
+        saveLocal("creatup_portfolio", portfolio);
+        renderPortfolio();
+        pushActivity(`Uploaded "${title}" to portfolio`, "spark");
+        this.reset();
+        closeUpload();
+        toast("Portfolio work published!");
+    };
 
-    if (category === "Photography") icon = "📸";
-    if (category === "Videography") icon = "🎬";
-    if (category === "Music") icon = "🎵";
-
-    portfolio.push({
-        title,
-        category,
-        icon,
-        fileName: file ? file.name : ""
-    });
-
-    renderPortfolio();
-    this.reset();
-    closeUpload();
-
-    toast("Portfolio work uploaded successfully!");
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const mediaType = file.type.startsWith("video/") ? "video" : "image";
+            addItem(reader.result, mediaType);
+        };
+        reader.readAsDataURL(file);
+    } else {
+        addItem();
+    }
 });
 
-/* PROFILE */
+function openPortfolioPreview(id) {
+    const item = portfolio.find(p => p.id === id);
+    if (!item) return;
 
-function getInitials(name) {
-    return String(name || "User")
-        .trim()
-        .split(/\s+/)
-        .map(part => part[0])
-        .join("")
-        .substring(0, 2)
-        .toUpperCase();
+    document.getElementById("previewWorkCategory").textContent = item.category;
+    document.getElementById("previewWorkTitle").textContent = item.title;
+    document.getElementById("previewWorkDesc").textContent = item.description || "No description provided.";
+
+    const mediaBox = document.getElementById("previewMediaBox");
+    const safeUrl = safeMediaUrl(item.mediaUrl, item.mediaType);
+    if (item.mediaType === "image" && safeUrl) {
+        mediaBox.innerHTML = `<img src="${safeUrl}" alt="${escapeHTML(item.title)}">`;
+    } else if (item.mediaType === "video" && safeUrl) {
+        mediaBox.innerHTML = `<video src="${safeUrl}" controls></video>`;
+    } else {
+        mediaBox.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--muted);"><strong>${escapeHTML(item.category)}</strong><br><span style="font-size:12px;">No media file attached to this showcase item</span></div>`;
+    }
+
+    document.getElementById("deleteWorkBtn").onclick = () => {
+        portfolio = portfolio.filter(p => p.id !== item.id);
+        saveLocal("creatup_portfolio", portfolio);
+        renderPortfolio();
+        closePortfolioPreview();
+        toast("Project removed from portfolio");
+    };
+
+    document.getElementById("portfolioPreviewModal").classList.add("show");
+}
+
+function closePortfolioPreview() {
+    document.getElementById("portfolioPreviewModal").classList.remove("show");
+}
+
+/* PROFILE */
+function renderSkillsPreview() {
+    const raw = document.getElementById("skills").value;
+    const chips = raw.split(",").map(s => s.trim()).filter(Boolean);
+    document.getElementById("skillsPreview").innerHTML = chips
+        .map(s => `<span class="tag">${escapeHTML(s)}</span>`)
+        .join("");
 }
 
 function updateProfileDisplay(profile) {
+    currentUser = profile;
     const name = profile.fullName || "User";
     const email = profile.email || "";
     const title = profile.professionalTitle || "";
     const category = profile.category || "";
     const bio = profile.bio || "";
     const skills = profile.skills || "";
-
     const initials = getInitials(name);
 
     document.getElementById("topName").textContent = name;
+    document.getElementById("topTitle").textContent = title || "Individual Talent";
     document.getElementById("topAvatar").textContent = initials;
+
+    document.getElementById("sideName").textContent = name;
+    document.getElementById("sideTitle").textContent = title || "Individual Talent";
+    document.getElementById("sideAvatar").textContent = initials;
 
     document.getElementById("profileAvatar").textContent = initials;
     document.getElementById("profileDisplayName").textContent = name;
     document.getElementById("profileDisplayEmail").textContent = email;
 
-    document.getElementById("welcomeHeading").textContent =
-        "Hello, " + name + "! 👋";
+    document.getElementById("welcomeHeading").textContent = `Welcome back, ${name}!`;
 
     document.getElementById("name").value = name;
     document.getElementById("email").value = email;
@@ -1692,72 +3615,61 @@ function updateProfileDisplay(profile) {
     document.getElementById("bio").value = bio;
     document.getElementById("skills").value = skills;
 
-    originalProfile = {
-        fullName: name,
-        email,
-        professionalTitle: title,
-        category,
-        bio,
-        skills
-    };
+    originalProfile = { fullName: name, email, professionalTitle: title, category, bio, skills };
 
     updateProfileTitle();
     updateProfileProgress();
+    renderSkillsPreview();
+    if (opportunities.length) renderRecommended();
 }
 
 function updateProfileTitle() {
     const title = document.getElementById("title").value.trim();
-
-    document.getElementById("profileDisplayTitle").textContent =
-        title || "Creative Professional";
+    document.getElementById("profileDisplayTitle").textContent = title || "Creative Professional";
 }
 
-/* PROFILE COMPLETION */
-
 function updateProfileProgress() {
-    const fields = [
-        document.getElementById("name").value.trim(),
-        document.getElementById("email").value.trim(),
-        document.getElementById("title").value.trim(),
-        document.getElementById("bio").value.trim(),
-        document.getElementById("skills").value.trim(),
-        document.getElementById("category").value.trim()
+    const checks = [
+        { label: "Full Name", done: Boolean(document.getElementById("name").value.trim()) },
+        { label: "Email", done: Boolean(document.getElementById("email").value.trim()) },
+        { label: "Title", done: Boolean(document.getElementById("title").value.trim()) },
+        { label: "Category", done: Boolean(document.getElementById("category").value.trim()) },
+        { label: "About Me", done: Boolean(document.getElementById("bio").value.trim()) },
+        { label: "Skills", done: Boolean(document.getElementById("skills").value.trim()) }
     ];
 
-    const completed = fields.filter(Boolean).length;
-    const percentage = Math.round((completed / fields.length) * 100);
+    const completed = checks.filter(c => c.done).length;
+    const percentage = Math.round((completed / checks.length) * 100);
 
-    document.getElementById("profileProgressText").textContent =
-        percentage + "%";
+    document.getElementById("profileProgressText").textContent = `${percentage}%`;
+    document.getElementById("profileProgressFill").style.width = `${percentage}%`;
+    document.getElementById("heroProfilePct").textContent = `${percentage}%`;
+    document.getElementById("heroProfileBar").style.width = `${percentage}%`;
+    document.getElementById("heroProfileHint").textContent = percentage === 100
+        ? "Your profile is complete and ready for organizations."
+        : `${checks.length - completed} profile detail${checks.length - completed === 1 ? "" : "s"} left to complete.`;
 
-    document.getElementById("profileProgressFill").style.width =
-        percentage + "%";
+    document.getElementById("profileChecklist").innerHTML = checks.map(c => `
+        <span class="check-pill ${c.done ? "done" : ""}">${c.done ? "✓" : "○"} ${c.label}</span>
+    `).join("");
 }
 
 ["name", "email", "title", "bio", "skills", "category"].forEach(id => {
     const field = document.getElementById(id);
-
-    field.addEventListener("input", () => {
+    const handler = () => {
         updateProfileProgress();
-
         if (id === "title") updateProfileTitle();
-    });
-
-    field.addEventListener("change", () => {
-        updateProfileProgress();
-
-        if (id === "title") updateProfileTitle();
-    });
+        if (id === "skills") renderSkillsPreview();
+    };
+    field.addEventListener("input", handler);
+    field.addEventListener("change", handler);
 });
-
-/* RESET PROFILE */
 
 function resetProfileForm() {
     if (!originalProfile) {
         toast("Profile data is not loaded yet.");
         return;
     }
-
     document.getElementById("name").value = originalProfile.fullName;
     document.getElementById("email").value = originalProfile.email;
     document.getElementById("title").value = originalProfile.professionalTitle;
@@ -1767,11 +3679,9 @@ function resetProfileForm() {
 
     updateProfileTitle();
     updateProfileProgress();
-
+    renderSkillsPreview();
     toast("Changes have been reset.");
 }
-
-/* LOAD PROFILE */
 
 async function loadProfile() {
     const token = getToken();
@@ -1785,42 +3695,27 @@ async function loadProfile() {
     }
 
     try {
-        const response = await fetch(
-            "http://localhost:5000/api/auth/profile",
-            {
-                method: "GET",
-                headers: authHeaders()
-            }
-        );
-
+        const response = await fetch(`${API_BASE}/auth/profile`, {
+            method: "GET",
+            headers: authHeaders()
+        });
         const data = await response.json();
-
         if (!response.ok) {
             throw new Error(data.message || "Unable to load profile");
         }
-
         updateProfileDisplay(data.profile);
-
     } catch (error) {
         console.error("PROFILE LOAD ERROR:", error);
         toast(error.message || "Unable to load profile");
-
         localStorage.removeItem("token");
         localStorage.removeItem("role");
-
-        setTimeout(() => {
-            window.location.replace("./index.html");
-        }, 1500);
+        setTimeout(() => window.location.replace("./index.html"), 1500);
     }
 }
 
-/* SAVE PROFILE */
-
 document.getElementById("profileForm").addEventListener("submit", async function(e) {
     e.preventDefault();
-
     const token = getToken();
-
     if (!token) {
         toast("Please login again.");
         window.location.replace("./index.html");
@@ -1842,80 +3737,281 @@ document.getElementById("profileForm").addEventListener("submit", async function
     }
 
     const saveButton = this.querySelector('button[type="submit"]');
-
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
 
     try {
-        const response = await fetch(
-            "http://localhost:5000/api/auth/profile",
-            {
-                method: "PUT",
-                headers: authHeaders(),
-                body: JSON.stringify(updates)
-            }
-        );
-
+        const response = await fetch(`${API_BASE}/auth/profile`, {
+            method: "PUT",
+            headers: authHeaders(),
+            body: JSON.stringify(updates)
+        });
         const data = await response.json();
-
         if (!response.ok) {
             throw new Error(data.message || "Profile update failed");
         }
 
         updateProfileDisplay(data.profile);
-
+        pushActivity("Updated personal profile details", "spark");
         toast("Profile saved successfully!");
-
     } catch (error) {
         console.error("PROFILE SAVE ERROR:", error);
         toast(error.message || "Unable to save profile");
-
     } finally {
         saveButton.disabled = false;
-        saveButton.textContent = "✓ Save Changes";
+        saveButton.textContent = "Save Profile";
     }
 });
 
-/* LOGOUT */
+/* MESSAGES */
+function updateMessageBadge() {
+    const unread = threads.filter(t => t.unread).length;
+    const badge = document.getElementById("navMsgBadge");
+    badge.textContent = unread;
+    badge.style.display = unread && userSettings.msgAlerts ? "inline-block" : "none";
+}
 
-function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
+function renderThreads() {
+    const q = (document.getElementById("threadSearch").value || "").trim().toLowerCase();
+    const list = threads.filter(t => !q || t.org.toLowerCase().includes(q) || t.role.toLowerCase().includes(q));
 
-    window.location.replace("./index.html");
+    document.getElementById("threadList").innerHTML = list.map(t => {
+        const last = t.messages[t.messages.length - 1];
+        return `
+        <div class="thread-item ${t.id === activeThreadId ? "active" : ""}" onclick="selectThread('${t.id}')">
+            <div class="avatar">${escapeHTML(t.initials)}</div>
+            <div class="thread-preview">
+                <div class="thread-top">
+                    <strong>${escapeHTML(t.org)}</strong>
+                    <small>${escapeHTML(last ? last.time : "")}</small>
+                </div>
+                <div class="thread-snippet">${escapeHTML(last ? last.text : "")}</div>
+            </div>
+            ${t.unread ? '<span class="unread-pill"></span>' : ""}
+        </div>`;
+    }).join("");
+}
+
+function renderActiveChat() {
+    const thread = threads.find(t => t.id === activeThreadId) || threads[0];
+    if (!thread) return;
+
+    document.getElementById("chatHeader").innerHTML = `
+        <div class="chat-header-info">
+            <div class="avatar">${escapeHTML(thread.initials)}</div>
+            <div>
+                <strong style="display:block;font-size:14.5px;">${escapeHTML(thread.org)}</strong>
+                <span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)}</span>
+            </div>
+        </div>
+        <span class="tag secondary">Direct Thread</span>
+    `;
+
+    const box = document.getElementById("chatMessages");
+    box.innerHTML = thread.messages.map(m => `
+        <div class="bubble-row ${m.sender}">
+            <div class="bubble">${escapeHTML(m.text)}</div>
+            <span class="bubble-time">${escapeHTML(m.time)}</span>
+        </div>
+    `).join("");
+    box.scrollTop = box.scrollHeight;
+}
+
+function selectThread(id) {
+    activeThreadId = id;
+    threads = threads.map(t => t.id === id ? { ...t, unread: false } : t);
+    saveLocal("creatup_threads", threads);
+    renderInbox();
+}
+
+function sendChatMessage(text) {
+    const clean = text.trim();
+    if (!clean) return;
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    threads = threads.map(t =>
+        t.id === activeThreadId
+            ? { ...t, unread: false, messages: [...t.messages, { sender: "me", text: clean, time: now }] }
+            : t
+    );
+    saveLocal("creatup_threads", threads);
+    renderInbox();
+}
+
+function sendQuickReply(text) {
+    sendChatMessage(text);
+}
+
+document.getElementById("chatForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const input = document.getElementById("chatInput");
+    sendChatMessage(input.value);
+    input.value = "";
+});
+
+function renderInbox() {
+    updateMessageBadge();
+    renderThreads();
+    renderActiveChat();
+}
+
+/* SCHEDULE */
+function setScheduleFilter(filter) {
+    scheduleFilter = filter;
+    document.getElementById("schedTabUpcoming").classList.toggle("active", filter === "upcoming");
+    document.getElementById("schedTabAll").classList.toggle("active", filter === "all");
+    renderSchedule();
+}
+
+function renderSchedule() {
+    const list = [...scheduleEvents]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .filter(ev => scheduleFilter === "all" || !ev.done);
+
+    document.getElementById("scheduleList").innerHTML = list.length
+        ? list.map(ev => {
+            const d = new Date(ev.date + "T00:00:00");
+            const day = isNaN(d.getTime()) ? "--" : String(d.getDate()).padStart(2, "0");
+            const mon = isNaN(d.getTime()) ? "" : d.toLocaleString("en-US", { month: "short" });
+            return `
+            <div class="schedule-card">
+                <div class="schedule-left">
+                    <div class="date-badge">
+                        <strong>${day}</strong>
+                        <span>${mon}</span>
+                    </div>
+                    <div class="schedule-info">
+                        <strong style="${ev.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${escapeHTML(ev.title)}</strong>
+                        <span>${escapeHTML(ev.time || "All day")} · ${escapeHTML(ev.note || "Studio Schedule")}</span>
+                    </div>
+                </div>
+                <div class="schedule-actions">
+                    <span class="status ${ev.done ? "" : "pending"}">${ev.done ? "Completed" : "Upcoming"}</span>
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="toggleScheduleDone('${ev.id}')">${ev.done ? "Reopen" : "Mark Done"}</button>
+                    <button class="btn btn-ghost btn-sm" type="button" onclick="removeScheduleEvent('${ev.id}')">Remove</button>
+                </div>
+            </div>`;
+        }).join("")
+        : `<div class="empty-state"><h3>No events scheduled</h3><p>Add interviews, client calls, or portfolio review reminders.</p><button class="btn btn-sm" type="button" onclick="openScheduleModal()">+ Add Event</button></div>`;
+}
+
+function openScheduleModal() {
+    document.getElementById("scheduleModal").classList.add("show");
+}
+
+function closeScheduleModal() {
+    document.getElementById("scheduleModal").classList.remove("show");
+}
+
+document.getElementById("scheduleForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const title = document.getElementById("schedTitle").value.trim();
+    const date = document.getElementById("schedDate").value;
+    const time = document.getElementById("schedTime").value;
+    const note = document.getElementById("schedNote").value.trim();
+
+    scheduleEvents.push({
+        id: "s_" + Date.now(),
+        title,
+        date,
+        time,
+        note: note || "Personal Schedule",
+        done: false
+    });
+    saveLocal("creatup_schedule", scheduleEvents);
+    renderSchedule();
+    this.reset();
+    closeScheduleModal();
+    toast("Event added to schedule");
+});
+
+function toggleScheduleDone(id) {
+    scheduleEvents = scheduleEvents.map(ev => ev.id === id ? { ...ev, done: !ev.done } : ev);
+    saveLocal("creatup_schedule", scheduleEvents);
+    renderSchedule();
+}
+
+function removeScheduleEvent(id) {
+    scheduleEvents = scheduleEvents.filter(ev => ev.id !== id);
+    saveLocal("creatup_schedule", scheduleEvents);
+    renderSchedule();
+    toast("Event removed");
+}
+
+/* SETTINGS */
+function applySettingsUI() {
+    document.getElementById("setEmailNotif").checked = userSettings.emailNotif;
+    document.getElementById("setOppAlerts").checked = userSettings.oppAlerts;
+    document.getElementById("setMsgAlerts").checked = userSettings.msgAlerts;
+    document.getElementById("setVisibility").value = userSettings.visibility;
+    document.getElementById("setAvailability").value = userSettings.availability;
+    document.getElementById("heroAvailabilityTag").textContent = userSettings.availability;
+    updateMessageBadge();
+}
+
+function saveSettings() {
+    userSettings = {
+        emailNotif: document.getElementById("setEmailNotif").checked,
+        oppAlerts: document.getElementById("setOppAlerts").checked,
+        msgAlerts: document.getElementById("setMsgAlerts").checked,
+        visibility: document.getElementById("setVisibility").value,
+        availability: document.getElementById("setAvailability").value
+    };
+    saveLocal("creatup_settings", userSettings);
+    applySettingsUI();
+    toast("Settings saved!");
 }
 
 /* SEARCH */
-
 document.getElementById("globalSearch").addEventListener("input", function() {
     searchQuery = this.value.trim().toLowerCase();
-
-    navigate("opportunities");
+    document.getElementById("searchClearBtn").classList.toggle("visible", Boolean(searchQuery));
+    if (searchQuery) {
+        navigate("opportunities");
+    }
     renderOpportunities();
 });
 
-/* NOTIFICATIONS */
+function clearGlobalSearch(shouldRender = true) {
+    document.getElementById("globalSearch").value = "";
+    searchQuery = "";
+    document.getElementById("searchClearBtn").classList.remove("visible");
+    if (shouldRender) renderOpportunities();
+}
 
-function showNotifications() {
-    toast("You have 3 new notifications!");
+/* LOGOUT */
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    window.location.replace("./index.html");
 }
 
 /* TOAST */
-
 function toast(message) {
     const t = document.getElementById("toast");
-
-    t.textContent = message;
-    t.style.display = "block";
-
-    setTimeout(() => {
-        t.style.display = "none";
-    }, 2500);
+    document.getElementById("toastText").textContent = message;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        t.classList.remove("show");
+    }, 2800);
 }
 
-/* INITIALIZE */
+/* CLOSE MODALS ON BACKDROP CLICK */
+["uploadModal", "opportunityModal", "portfolioPreviewModal", "scheduleModal"].forEach(id => {
+    document.getElementById(id).addEventListener("click", (e) => {
+        if (e.target.id === id) {
+            e.target.classList.remove("show");
+        }
+    });
+});
 
+/* INITIALIZE */
+applySettingsUI();
+renderNotifications();
+renderRecentActivity();
 renderPortfolio();
+renderInbox();
+renderSchedule();
 loadProfile();
 loadOpportunities();
 </script>

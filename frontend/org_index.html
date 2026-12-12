@@ -77,9 +77,92 @@ th{background:#f7f3ff;color:#5b4778}
 .modal.show{display:flex}
 .modal-content{background:white;padding:25px;border-radius:16px;width:100%;max-width:500px;max-height:90vh;overflow:auto}
 .close{float:right;background:none;border:none;font-size:22px}
-.toast{position:fixed;bottom:25px;right:25px;background:#24103f;color:white;padding:14px 20px;border-radius:10px;display:none;z-index:200}
-@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.talent-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.sidebar{width:100%;height:auto;position:relative}.dashboard{display:block}.main{width:100%;margin:0}.menu{display:flex;flex-wrap:wrap}.menu a{padding:8px;font-size:12px}.topbar{height:auto;padding:12px;flex-wrap:wrap}.content{padding:12px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.talent-grid{grid-template-columns:1fr}}
+.toast{position:fixed;bottom:25px;right:25px;background:#24103f;color:white;padding:14px 20px;border-radius:10px;display:none;z-index:200;box-shadow:0 12px 30px rgba(25,11,50,.22)}
+
+/* INTERACTIVE MESSAGES INBOX */
+.inbox-layout{display:grid;grid-template-columns:300px 1fr;border:1px solid var(--border);border-radius:16px;background:white;overflow:hidden;min-height:520px;box-shadow:0 4px 18px rgba(25,11,50,.04)}
+.inbox-sidebar{border-right:1px solid var(--border);background:#faf8ff;display:flex;flex-direction:column}
+.inbox-search{padding:14px;border-bottom:1px solid var(--border);background:white}
+.inbox-search input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#f7f5ff;font-size:13px;outline:none}
+.inbox-search input:focus{border-color:var(--purple);background:white}
+.thread-list{flex:1;overflow-y:auto;padding:8px}
+.thread-item{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:11px;cursor:pointer;margin-bottom:4px;transition:background .15s,border-color .15s;border:1px solid transparent}
+.thread-item:hover{background:white}
+.thread-item.active{background:white;border-color:#d8c4f8;box-shadow:0 2px 8px rgba(118,33,212,.08)}
+.thread-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#cdaaff,#7621d4);color:white;display:grid;place-items:center;font-weight:bold;font-size:13px;flex-shrink:0}
+.thread-preview{min-width:0;flex:1}
+.thread-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.thread-top strong{font-size:13px;color:#18122d}
+.thread-top small{font-size:11px;color:var(--muted)}
+.thread-role{font-size:11px;color:var(--purple);font-weight:bold;margin-top:1px}
+.thread-snippet{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--purple);margin-top:6px;flex-shrink:0}
+.chat-pane{display:flex;flex-direction:column;background:white}
+.chat-header{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chat-header-left{display:flex;align-items:center;gap:12px}
+.chat-header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.chat-messages{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:#fcfbff;max-height:360px;min-height:280px}
+.bubble-row{display:flex;flex-direction:column;max-width:74%}
+.bubble-row.org{align-self:flex-end;align-items:flex-end}
+.bubble-row.talent{align-self:flex-start;align-items:flex-start}
+.bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5}
+.bubble-row.talent .bubble{background:white;border:1px solid var(--border);color:#18122d;border-bottom-left-radius:4px}
+.bubble-row.org .bubble{background:linear-gradient(135deg,#7621d4,#5e18ad);color:white;border-bottom-right-radius:4px}
+.bubble-time{font-size:10.5px;color:var(--muted);margin-top:4px}
+.chat-quick-replies{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px 0;border-top:1px solid var(--border);background:white}
+.chip-btn{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:#faf8ff;color:#5b4778;font-size:12px;font-weight:bold;transition:.15s}
+.chip-btn:hover,.chip-btn.active{background:var(--purple);border-color:var(--purple);color:white}
+.chat-composer{display:flex;gap:10px;padding:12px 18px 16px;background:white}
+.chat-composer input{flex:1;padding:11px 14px;border:1px solid var(--border);border-radius:10px;background:#f7f5ff;outline:none;font-size:13px}
+.chat-composer input:focus{border-color:var(--purple);background:white}
+
+/* INTERACTIVE ANALYTICS */
+.analytics-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:14px 18px;background:white;border:1px solid var(--border);border-radius:15px}
+.analytics-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.analytics-controls select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:#faf8ff;font-size:13px;outline:none}
+.analytics-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
+.kpi-card{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;transition:transform .16s,box-shadow .16s}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(118,33,212,.08)}
+.kpi-card small{color:var(--muted);display:block;margin-bottom:6px;font-size:12px;font-weight:bold}
+.kpi-card strong{font-size:26px;color:#18122d;display:block}
+.kpi-trend{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:bold;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d}
+.kpi-trend.purple{background:var(--light);color:var(--purple)}
+.analytics-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.funnel-row{padding:10px 12px;border-radius:11px;border:1px solid transparent;transition:background .15s,border-color .15s;cursor:pointer;margin-bottom:6px}
+.funnel-row:hover{background:#faf8ff;border-color:var(--border)}
+.funnel-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:7px}
+.funnel-meta strong{color:#18122d}
+.funnel-meta span{color:var(--muted);font-size:12px}
+.bar{height:10px;background:#eeeaf7;border-radius:10px;margin:0;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,#7621d4,#b78aff);border-radius:10px;transition:width .35s ease}
+.bar.green div{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.bar.blue div{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.bar.amber div{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.bar.rose div{background:linear-gradient(90deg,#dc2626,#f87171)}
+.cat-chart{display:flex;flex-direction:column;gap:14px}
+.cat-item-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.opp-perf-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0ebf8;font-size:13px;gap:10px}
+.opp-perf-row:last-child{border-bottom:none}
+
+/* INTERACTIVE SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #f0ebf8}
+.setting-row:last-child{border-bottom:none;padding-bottom:0}
+.setting-row strong{display:block;font-size:13.5px;color:#18122d}
+.setting-row span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#d6cde8;transition:.2s;border-radius:999px}
+.slider::before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;transition:.2s;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+.slider{background:var(--purple)}
+.switch input:checked+.slider::before{transform:translateX(20px)}
+.hiring-badge{padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:bold;background:#dcfce7;color:#15803d}
+.hiring-badge.paused{background:#fee2e2;color:#b91c1c}
+.hiring-badge.review{background:#fef3c7;color:#92400e}
+
+@media(max-width:1100px){.stats,.analytics-kpis{grid-template-columns:repeat(2,1fr)}.grid,.analytics-grid,.settings-grid{grid-template-columns:1fr}.talent-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.inbox-layout{grid-template-columns:1fr}.inbox-sidebar{max-height:240px;border-right:none;border-bottom:1px solid var(--border)}}
+@media(max-width:700px){.sidebar{width:100%;height:auto;position:relative}.dashboard{display:block}.main{width:100%;margin:0}.menu{display:flex;flex-wrap:wrap}.menu a{padding:8px;font-size:12px}.topbar{height:auto;padding:12px;flex-wrap:wrap}.content{padding:12px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.talent-grid,.analytics-kpis{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -94,7 +177,7 @@ th{background:#f7f3ff;color:#5b4778}
 <a data-page="manage">▤ Manage Opportunities</a>
 <a data-page="talent">♙ Discover Talent</a>
 <a data-page="applications">▱ Applications <span class="count" id="appBadge">3</span></a>
-<a data-page="messages">▢ Messages <span class="count">5</span></a>
+<a data-page="messages">▢ Messages <span class="count" id="msgBadge">3</span></a>
 <a data-page="analytics">▥ Analytics</a>
 <a data-page="settings">⚙ Settings</a>
 </nav>
@@ -104,8 +187,9 @@ th{background:#f7f3ff;color:#5b4778}
 <header class="topbar">
 <div class="search-box">🔍 <input id="globalSearch" placeholder="Search talent, skills, or portfolios..."></div>
 <div class="top-actions">
+<span class="hiring-badge" id="topHiringBadge">Actively Hiring</span>
 <button class="small-btn" onclick="notify()">🔔</button>
-<div class="avatar">PF</div>
+<div class="avatar" id="orgAvatarTop">PF</div>
 <strong id="orgNameTop">PixelFrame Agency</strong>
 </div>
 </header>
@@ -201,35 +285,212 @@ th{background:#f7f3ff;color:#5b4778}
 </section>
 
 <section class="page" id="messages">
-<div class="panel">
-<div class="panel-header"><h2>Messages</h2></div>
-<div class="activity">💬 &nbsp; Rohan K — Interested in Event Photography opportunity.</div>
-<div class="activity">💬 &nbsp; Megha S — Shared a new graphic design portfolio.</div>
-<div class="activity">💬 &nbsp; Srushti R — Available for upcoming projects.</div>
+<div class="panel" style="padding:0;border:none;background:transparent;">
+<div class="panel-header" style="margin-bottom:14px;">
+<div>
+<h2>Messages</h2>
+<p style="font-size:12.5px;color:var(--muted);margin-top:3px;">Chat directly with applicants and shortlisted creative talent.</p>
+</div>
+<button class="btn outline" type="button" onclick="navigate('talent')">+ Message Talent</button>
+</div>
+<div class="inbox-layout">
+<div class="inbox-sidebar">
+<div class="inbox-search">
+<input id="threadSearch" placeholder="Search candidates or roles..." oninput="renderThreads()">
+</div>
+<div class="thread-list" id="threadList"></div>
+</div>
+<div class="chat-pane">
+<div class="chat-header" id="chatHeader"></div>
+<div class="chat-messages" id="chatMessages"></div>
+<div class="chat-quick-replies">
+<button class="chip-btn" type="button" onclick="sendQuickReply('Thanks for reaching out! Can you share your latest portfolio?')">Request Portfolio</button>
+<button class="chip-btn" type="button" onclick="sendQuickReply('We would love to schedule a quick intro call this week.')">Schedule Call</button>
+<button class="chip-btn" type="button" onclick="sendQuickReply('You have been shortlisted for the next round!')">Confirm Shortlist</button>
+</div>
+<form class="chat-composer" id="chatForm">
+<input id="chatInput" placeholder="Write a message to candidate..." autocomplete="off">
+<button class="btn" type="submit">Send</button>
+</form>
+</div>
+</div>
 </div>
 </section>
 
 <section class="page" id="analytics">
+<div class="analytics-toolbar">
+<div>
+<h2 style="font-size:19px;">Organization Analytics</h2>
+<p style="font-size:12.5px;color:var(--muted);margin-top:2px;">Interactive hiring pipeline, opportunity performance, and applicant insights.</p>
+</div>
+<div class="analytics-controls">
+<select id="analyticsRange" onchange="renderAnalytics()">
+<option value="30d">Last 30 Days</option>
+<option value="7d">Last 7 Days</option>
+<option value="90d">Last 90 Days</option>
+<option value="all">All Time</option>
+</select>
+<select id="analyticsCategory" onchange="renderAnalytics()">
+<option value="">All Categories</option>
+<option>Photography</option>
+<option>Videography</option>
+<option>Graphic Design</option>
+<option>Music</option>
+<option>Marketing</option>
+<option>Advertising</option>
+</select>
+<button class="btn outline" type="button" onclick="exportAnalyticsSummary()">Export Summary</button>
+</div>
+</div>
+
+<div class="analytics-kpis">
+<div class="kpi-card">
+<small>Total Applicants</small>
+<strong id="analyticsApplicants">135</strong>
+<span class="kpi-trend" id="kpiAppTrend">↑ +17% vs prior period</span>
+</div>
+<div class="kpi-card">
+<small>Shortlist Rate</small>
+<strong id="analyticsShortRate">0%</strong>
+<span class="kpi-trend purple" id="kpiShortSub">0 shortlisted candidates</span>
+</div>
+<div class="kpi-card">
+<small>Hire Conversion</small>
+<strong id="analyticsHireRate">0%</strong>
+<span class="kpi-trend" id="kpiHireSub">0 successful hires</span>
+</div>
+<div class="kpi-card">
+<small>Active Engagement</small>
+<strong id="analyticsEngagement">0%</strong>
+<span class="kpi-trend purple" id="kpiOppSub">0 active opportunities</span>
+</div>
+</div>
+
+<div class="analytics-grid">
 <div class="panel">
-<div class="panel-header"><h2>Organization Analytics</h2></div>
-<h3>Application Statistics</h3>
-<p>Total Applicants: <b id="analyticsApplicants">132</b></p>
-<div class="bar"><div style="width:80%"></div></div>
-<p>Shortlisted Candidates</p>
-<div class="bar"><div style="width:55%"></div></div>
-<p>Successful Hires</p>
-<div class="bar"><div style="width:30%"></div></div>
-<p>Opportunity Engagement</p>
-<div class="bar"><div style="width:70%"></div></div>
+<div class="panel-header">
+<div>
+<h2>Hiring Pipeline Breakdown</h2>
+<p style="font-size:12px;color:var(--muted);margin-top:2px;">Click any stage to review matching candidates in Applications</p>
+</div>
+</div>
+<div id="pipelineFunnel"></div>
+</div>
+
+<div class="panel">
+<div class="panel-header">
+<div>
+<h2>Interest by Creative Category</h2>
+<p style="font-size:12px;color:var(--muted);margin-top:2px;">Applicant share across creative disciplines</p>
+</div>
+</div>
+<div class="cat-chart" id="categoryBreakdown"></div>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header">
+<div>
+<h2>Published Opportunity Performance</h2>
+<p style="font-size:12px;color:var(--muted);margin-top:2px;">Live metrics from your organization's published roles</p>
+</div>
+<button class="link" type="button" onclick="navigate('manage')">Manage Roles →</button>
+</div>
+<div id="oppPerformanceList"></div>
 </div>
 </section>
 
 <section class="page" id="settings">
+<div class="panel-header" style="margin-bottom:16px;">
+<div>
+<h2 style="font-size:21px;">Organization Settings</h2>
+<p style="font-size:13px;color:var(--muted);margin-top:3px;">Configure hiring preferences, notifications, visibility, and account controls.</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn outline" type="button" onclick="resetOrgSettings()">Reset Defaults</button>
+<button class="btn" type="button" onclick="saveOrgSettings()">Save All Settings</button>
+</div>
+</div>
+
+<div class="settings-grid">
 <div class="panel">
-<div class="panel-header"><h2>Settings</h2></div>
-<div class="form-group"><label>Email Notifications</label><input type="checkbox" checked></div>
-<div class="form-group"><label>Organization Visibility</label><select><option>Public</option><option>Private</option></select></div>
-<button class="btn" onclick="notify('Settings saved!')">Save Settings</button>
+<div class="panel-header"><h2>Notifications & Alerts</h2></div>
+<div class="setting-row">
+<div>
+<strong>Email Notifications</strong>
+<span>Receive daily email summaries for new applicants</span>
+</div>
+<label class="switch"><input type="checkbox" id="orgSetEmail" checked><span class="slider"></span></label>
+</div>
+<div class="setting-row">
+<div>
+<strong>Applicant Status Alerts</strong>
+<span>Notify when candidates accept interviews or update portfolios</span>
+</div>
+<label class="switch"><input type="checkbox" id="orgSetAppAlerts" checked><span class="slider"></span></label>
+</div>
+<div class="setting-row">
+<div>
+<strong>Message Unread Badge</strong>
+<span>Show unread candidate count in the sidebar navigation</span>
+</div>
+<label class="switch"><input type="checkbox" id="orgSetMsgBadge" checked><span class="slider"></span></label>
+</div>
+<div class="setting-row">
+<div>
+<strong>Auto-Acknowledge Applications</strong>
+<span>Automatically send confirmation message when talent applies</span>
+</div>
+<label class="switch"><input type="checkbox" id="orgSetAutoReply"><span class="slider"></span></label>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><h2>Visibility & Hiring Status</h2></div>
+<div class="form-group">
+<label for="orgSetVisibility">Organization Visibility</label>
+<select id="orgSetVisibility">
+<option value="Public">Public — Visible to all creative talent</option>
+<option value="Verified">Verified Talent Only</option>
+<option value="Private">Private — Invite only</option>
+</select>
+</div>
+<div class="form-group">
+<label for="orgSetHiringStatus">Hiring Status Badge</label>
+<select id="orgSetHiringStatus">
+<option value="Actively Hiring">Actively Hiring</option>
+<option value="Reviewing Portfolios">Reviewing Portfolios</option>
+<option value="Hiring Paused">Hiring Paused</option>
+</select>
+</div>
+<div class="form-group">
+<label for="orgSetReplyWindow">Expected Response Window</label>
+<select id="orgSetReplyWindow">
+<option value="24 hours">Within 24 hours</option>
+<option value="2-3 business days">2–3 business days</option>
+<option value="1 week">Within 1 week</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header">
+<div>
+<h2>Communication & Session</h2>
+<p style="font-size:12px;color:var(--muted);margin-top:2px;">Customize default message signature or sign out of your organization account</p>
+</div>
+</div>
+<div class="form-grid">
+<div class="form-group full">
+<label for="orgSetSignature">Default Candidate Message Signature</label>
+<input id="orgSetSignature" placeholder="e.g. Best regards, Hiring Team at PixelFrame Agency">
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid #f0ebf8;padding-top:16px;margin-top:6px;">
+<button class="btn outline" type="button" style="border-color:#dc2626;color:#dc2626;" onclick="logoutOrg()">Logout of Account</button>
+<button class="btn" type="button" onclick="saveOrgSettings()">Save All Settings</button>
+</div>
 </div>
 </section>
 </div>
@@ -241,8 +502,8 @@ th{background:#f7f3ff;color:#5b4778}
 <button class="close" onclick="closeModal()">×</button>
 <h2 id="modalTalentName"></h2>
 <p id="modalTalentDetails"></p><br>
-<button class="btn" onclick="notify('Message sent successfully!')">Send Message</button>
-<button class="btn outline" onclick="closeModal()">Close</button>
+<button class="btn" id="modalSendMsgBtn" type="button">Send Message</button>
+<button class="btn outline" type="button" onclick="closeModal()">Close</button>
 </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -265,6 +526,78 @@ let applications = [
 ];
 
 let opportunities = [];
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[ch]);
+}
+
+function getInitials(name){
+return String(name||"PF").trim().split(/\s+/).map(p=>p[0]).join("").substring(0,2).toUpperCase()||"PF";
+}
+
+function loadLocal(key,fallback){
+try{
+const raw=localStorage.getItem(key);
+return raw?JSON.parse(raw):JSON.parse(JSON.stringify(fallback));
+}catch{
+return JSON.parse(JSON.stringify(fallback));
+}
+}
+
+function saveLocal(key,value){
+try{
+localStorage.setItem(key,JSON.stringify(value));
+}catch{
+// ignore storage errors
+}
+}
+
+let orgThreads = loadLocal("creatup_org_threads",[
+{
+id:"ot1",
+name:"Rohan K",
+initials:"RK",
+role:"Event Coverage · Videography",
+unread:true,
+messages:[
+{sender:"talent",text:"Hello! I am very interested in your Event Photography & Coverage opportunity.",time:"09:40 AM"},
+{sender:"talent",text:"I have 4 years of live event experience and can share my reel.",time:"09:41 AM"}
+]
+},
+{
+id:"ot2",
+name:"Megha S",
+initials:"MS",
+role:"Brand Campaign · Graphic Design",
+unread:true,
+messages:[
+{sender:"talent",text:"Hi team, I just shared my updated graphic design portfolio for the Brand Campaign role.",time:"Yesterday"}
+]
+},
+{
+id:"ot3",
+name:"Srushti R",
+initials:"SR",
+role:"Photography · Editorial",
+unread:true,
+messages:[
+{sender:"talent",text:"Available for upcoming weekend shoots in Bengaluru and remote retouching.",time:"2 days ago"}
+]
+}
+]);
+
+let activeOrgThreadId = orgThreads[0]?.id || "ot1";
+
+let orgSettings = loadLocal("creatup_org_settings",{
+emailNotif:true,
+appAlerts:true,
+msgBadge:true,
+autoReply:false,
+visibility:"Public",
+hiringStatus:"Actively Hiring",
+replyWindow:"2-3 business days",
+signature:"Best regards, Hiring Team"
+});
 
 function getToken(){
 return localStorage.getItem("token");
@@ -293,6 +626,9 @@ document.querySelector(`[data-page="${page}"]`)?.classList.add("active");
 if(page==="talent")renderTalent();
 if(page==="applications")renderApplications();
 if(page==="manage")renderManage();
+if(page==="messages")renderInbox();
+if(page==="analytics")renderAnalytics();
+if(page==="settings")applyOrgSettingsUI();
 window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -327,6 +663,10 @@ const t=talents.find(t=>t.id===id);
 if(!t)return;
 document.getElementById("modalTalentName").textContent=t.name;
 document.getElementById("modalTalentDetails").textContent=t.category+" | "+t.skills+" | Rating "+t.rating;
+document.getElementById("modalSendMsgBtn").onclick=()=>{
+closeModal();
+openChatWithTalent(t);
+};
 document.getElementById("talentModal").classList.add("show");
 }
 
@@ -366,6 +706,7 @@ document.getElementById("totalApplicants").textContent=132+applications.length;
 document.getElementById("analyticsApplicants").textContent=132+applications.length;
 document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length+26;
 document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length+5;
+renderAnalytics();
 }
 
 function changeStatus(id,status){
@@ -420,6 +761,7 @@ table.innerHTML=opportunities.map(o=>`
 
 document.getElementById("activeCount").textContent=
 opportunities.filter(o=>o.status==="Active").length;
+renderAnalytics();
 }
 
 /* CHANGE OPPORTUNITY STATUS */
@@ -565,6 +907,7 @@ document.getElementById("orgAbout").value=profile.about||"";
 document.getElementById("orgWebsite").value=profile.website||"";
 
 document.getElementById("orgNameTop").textContent=profile.organizationName||"";
+document.getElementById("orgAvatarTop").textContent=getInitials(profile.organizationName);
 document.querySelector(".hero h1").textContent="Welcome, "+(profile.organizationName||"Organization")+"! 👋";
 
 notify("Organization profile saved successfully!");
@@ -607,6 +950,7 @@ const profile=result.profile;
 if(profile){
 document.getElementById("orgName").value=profile.organizationName||"";
 document.getElementById("orgNameTop").textContent=profile.organizationName||"";
+document.getElementById("orgAvatarTop").textContent=getInitials(profile.organizationName);
 document.getElementById("orgEmail").value=profile.email||"";
 document.getElementById("orgLocation").value=profile.location||"";
 document.getElementById("orgAbout").value=profile.about||"";
@@ -634,6 +978,301 @@ document.body.style.visibility="visible";
 }
 }
 
+/* INTERACTIVE MESSAGES */
+function updateOrgMsgBadge(){
+const unread=orgThreads.filter(t=>t.unread).length;
+const badge=document.getElementById("msgBadge");
+if(!badge)return;
+badge.textContent=unread;
+badge.style.display=(unread>0&&orgSettings.msgBadge)?"inline-block":"none";
+}
+
+function renderThreads(){
+const q=(document.getElementById("threadSearch")?.value||"").trim().toLowerCase();
+const list=orgThreads.filter(t=>!q||t.name.toLowerCase().includes(q)||t.role.toLowerCase().includes(q));
+const container=document.getElementById("threadList");
+if(!container)return;
+
+container.innerHTML=list.length?list.map(t=>{
+const last=t.messages[t.messages.length-1];
+return `<div class="thread-item ${t.id===activeOrgThreadId?"active":""}" onclick="selectOrgThread('${escapeHTML(t.id)}')">
+<div class="thread-avatar">${escapeHTML(t.initials)}</div>
+<div class="thread-preview">
+<div class="thread-top">
+<strong>${escapeHTML(t.name)}</strong>
+<small>${escapeHTML(last?last.time:"")}</small>
+</div>
+<div class="thread-role">${escapeHTML(t.role)}</div>
+<div class="thread-snippet">${escapeHTML(last?last.text:"No messages yet")}</div>
+</div>
+${t.unread?'<span class="unread-dot"></span>':""}
+</div>`;
+}).join(""):`<p style="padding:14px;font-size:12.5px;color:var(--muted);">No matching conversations.</p>`;
+}
+
+function renderActiveOrgChat(){
+const thread=orgThreads.find(t=>t.id===activeOrgThreadId)||orgThreads[0];
+const header=document.getElementById("chatHeader");
+const box=document.getElementById("chatMessages");
+if(!thread||!header||!box)return;
+
+header.innerHTML=`<div class="chat-header-left">
+<div class="thread-avatar">${escapeHTML(thread.initials)}</div>
+<div>
+<strong style="display:block;font-size:14.5px;">${escapeHTML(thread.name)}</strong>
+<span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)} · Reply target: ${escapeHTML(orgSettings.replyWindow)}</span>
+</div>
+</div>
+<div class="chat-header-actions">
+<button class="small-btn" type="button" onclick="shortlistByName('${escapeHTML(thread.name)}')">Shortlist Candidate</button>
+<button class="small-btn" type="button" onclick="navigate('applications')">View Applications</button>
+</div>`;
+
+box.innerHTML=thread.messages.map(m=>`<div class="bubble-row ${m.sender}">
+<div class="bubble">${escapeHTML(m.text)}</div>
+<span class="bubble-time">${escapeHTML(m.time)}</span>
+</div>`).join("");
+box.scrollTop=box.scrollHeight;
+}
+
+function selectOrgThread(id){
+activeOrgThreadId=id;
+orgThreads=orgThreads.map(t=>t.id===id?{...t,unread:false}:t);
+saveLocal("creatup_org_threads",orgThreads);
+renderInbox();
+}
+
+function sendOrgMessage(text){
+const clean=String(text||"").trim();
+if(!clean)return;
+const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+orgThreads=orgThreads.map(t=>t.id===activeOrgThreadId?{...t,unread:false,messages:[...t.messages,{sender:"org",text:clean,time:now}]}:t);
+saveLocal("creatup_org_threads",orgThreads);
+renderInbox();
+}
+
+function sendQuickReply(text){
+sendOrgMessage(text);
+}
+
+function openChatWithTalent(talent){
+let existing=orgThreads.find(t=>t.name.toLowerCase()===talent.name.toLowerCase());
+if(!existing){
+existing={
+id:"ot_"+Date.now(),
+name:talent.name,
+initials:talent.initials||getInitials(talent.name),
+role:`${talent.category} · ${talent.skills}`,
+unread:false,
+messages:[{sender:"org",text:`Hi ${talent.name}, we noticed your ${talent.category} profile and would love to connect.`,time:"Just now"}]
+};
+orgThreads.unshift(existing);
+saveLocal("creatup_org_threads",orgThreads);
+}
+activeOrgThreadId=existing.id;
+navigate("messages");
+}
+
+function shortlistByName(name){
+const t=talents.find(item=>item.name===name);
+if(t){
+shortlistTalent(t.id);
+}else if(!applications.some(a=>a.name===name)){
+applications.push({id:Date.now(),name,role:"Direct Outreach",portfolio:"Portfolio",status:"Shortlisted"});
+renderApplications();
+notify(name+" shortlisted!");
+}else{
+notify(name+" is already in Applications!");
+}
+}
+
+document.getElementById("chatForm").onsubmit=function(e){
+e.preventDefault();
+const input=document.getElementById("chatInput");
+sendOrgMessage(input.value);
+input.value="";
+};
+
+function renderInbox(){
+updateOrgMsgBadge();
+renderThreads();
+renderActiveOrgChat();
+}
+
+/* INTERACTIVE ANALYTICS */
+function renderAnalytics(){
+const rangeEl=document.getElementById("analyticsRange");
+const catEl=document.getElementById("analyticsCategory");
+if(!rangeEl||!catEl)return;
+
+const range=rangeEl.value;
+const cat=catEl.value;
+const scale=range==="7d"?0.35:range==="90d"?1.8:range==="all"?2.4:1;
+const catFactor=cat?0.42:1;
+
+const baseApps=Math.round((132*scale*catFactor)+applications.length);
+const shortLocal=applications.filter(a=>a.status==="Shortlisted").length;
+const hiredLocal=applications.filter(a=>a.status==="Hired").length;
+const reviewLocal=applications.filter(a=>a.status==="Under Review").length;
+const rejectedLocal=applications.filter(a=>a.status==="Rejected").length;
+
+const totalShort=Math.round(26*scale*catFactor)+shortLocal;
+const totalHired=Math.round(5*scale*catFactor)+hiredLocal;
+const totalReview=Math.round(44*scale*catFactor)+reviewLocal;
+const totalRejected=Math.round(14*scale*catFactor)+rejectedLocal;
+const totalApplied=Math.max(baseApps,totalShort+totalHired+totalReview+totalRejected);
+
+const shortRate=totalApplied?Math.round((totalShort/totalApplied)*100):0;
+const hireRate=totalApplied?Math.round((totalHired/totalApplied)*100):0;
+
+const filteredOpps=cat?opportunities.filter(o=>o.category===cat):opportunities;
+const activeOpps=filteredOpps.filter(o=>o.status==="Active").length;
+const engagementPct=Math.min(96,58+(activeOpps*7)+(applications.length*2));
+
+document.getElementById("analyticsApplicants").textContent=totalApplied;
+document.getElementById("analyticsShortRate").textContent=shortRate+"%";
+document.getElementById("kpiShortSub").textContent=`${totalShort} shortlisted candidates`;
+document.getElementById("analyticsHireRate").textContent=hireRate+"%";
+document.getElementById("kpiHireSub").textContent=`${totalHired} successful hires`;
+document.getElementById("analyticsEngagement").textContent=engagementPct+"%";
+document.getElementById("kpiOppSub").textContent=`${activeOpps} active opportunities`;
+
+const stages=[
+{label:"Total Applications Received",count:totalApplied,pct:100,cls:""},
+{label:"Under Review",count:totalReview,pct:Math.min(100,Math.round((totalReview/Math.max(1,totalApplied))*100)),cls:"amber"},
+{label:"Shortlisted Candidates",count:totalShort,pct:Math.min(100,shortRate*2),cls:"green"},
+{label:"Successful Hires",count:totalHired,pct:Math.min(100,Math.max(8,hireRate*3)),cls:"blue"},
+{label:"Declined / Closed",count:totalRejected,pct:Math.min(100,Math.round((totalRejected/Math.max(1,totalApplied))*100)),cls:"rose"}
+];
+
+document.getElementById("pipelineFunnel").innerHTML=stages.map(s=>`
+<div class="funnel-row" onclick="navigate('applications')">
+<div class="funnel-meta">
+<strong>${escapeHTML(s.label)}</strong>
+<span>${s.count} candidates (${s.pct}%)</span>
+</div>
+<div class="bar ${s.cls}"><div style="width:${s.pct}%"></div></div>
+</div>`).join("");
+
+const baseCategories=[
+{name:"Photography",weight:34},
+{name:"Graphic Design",weight:28},
+{name:"Videography",weight:21},
+{name:"Music",weight:12},
+{name:"Marketing",weight:10}
+];
+
+const catCounts=baseCategories.map(item=>{
+const oppBoost=opportunities.filter(o=>o.category===item.name).length*8;
+const val=Math.round((item.weight+oppBoost)*scale);
+return {name:item.name,val};
+}).filter(c=>!cat||c.name===cat);
+
+const maxCat=Math.max(1,...catCounts.map(c=>c.val));
+document.getElementById("categoryBreakdown").innerHTML=catCounts.map(c=>{
+const pct=Math.round((c.val/maxCat)*100);
+return `<div>
+<div class="cat-item-head"><strong>${escapeHTML(c.name)}</strong><span style="color:var(--muted);">${c.val} applicants</span></div>
+<div class="bar"><div style="width:${pct}%"></div></div>
+</div>`;
+}).join("");
+
+const perfList=document.getElementById("oppPerformanceList");
+if(!filteredOpps.length){
+perfList.innerHTML=`<p style="font-size:13px;color:var(--muted);">No published opportunities match this filter yet. Post an opportunity to track live engagement.</p>`;
+}else{
+perfList.innerHTML=filteredOpps.slice(0,5).map(o=>{
+const apps=o.applicants||0;
+return `<div class="opp-perf-row">
+<div>
+<strong>${escapeHTML(o.title)}</strong>
+<div style="font-size:12px;color:var(--muted);">${escapeHTML(o.category)} · ${escapeHTML(o.workType||"Role")}</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;">
+<span style="font-size:12.5px;color:var(--muted);">${apps} applicants</span>
+<span class="status">${escapeHTML(o.status)}</span>
+</div>
+</div>`;
+}).join("");
+}
+}
+
+function exportAnalyticsSummary(){
+const summary={
+exportedAt:new Date().toISOString(),
+range:document.getElementById("analyticsRange")?.value||"30d",
+totalApplicants:document.getElementById("analyticsApplicants")?.textContent,
+shortlistRate:document.getElementById("analyticsShortRate")?.textContent,
+hireConversion:document.getElementById("analyticsHireRate")?.textContent,
+engagement:document.getElementById("analyticsEngagement")?.textContent
+};
+const blob=new Blob([JSON.stringify(summary,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="organization-analytics-summary.json";
+a.click();
+URL.revokeObjectURL(url);
+notify("Analytics summary exported!");
+}
+
+/* INTERACTIVE SETTINGS */
+function applyOrgSettingsUI(){
+document.getElementById("orgSetEmail").checked=orgSettings.emailNotif;
+document.getElementById("orgSetAppAlerts").checked=orgSettings.appAlerts;
+document.getElementById("orgSetMsgBadge").checked=orgSettings.msgBadge;
+document.getElementById("orgSetAutoReply").checked=orgSettings.autoReply;
+document.getElementById("orgSetVisibility").value=orgSettings.visibility;
+document.getElementById("orgSetHiringStatus").value=orgSettings.hiringStatus;
+document.getElementById("orgSetReplyWindow").value=orgSettings.replyWindow;
+document.getElementById("orgSetSignature").value=orgSettings.signature||"";
+
+const badge=document.getElementById("topHiringBadge");
+if(badge){
+badge.textContent=orgSettings.hiringStatus;
+badge.className="hiring-badge"+(orgSettings.hiringStatus==="Hiring Paused"?" paused":orgSettings.hiringStatus==="Reviewing Portfolios"?" review":"");
+}
+updateOrgMsgBadge();
+}
+
+function saveOrgSettings(){
+orgSettings={
+emailNotif:document.getElementById("orgSetEmail").checked,
+appAlerts:document.getElementById("orgSetAppAlerts").checked,
+msgBadge:document.getElementById("orgSetMsgBadge").checked,
+autoReply:document.getElementById("orgSetAutoReply").checked,
+visibility:document.getElementById("orgSetVisibility").value,
+hiringStatus:document.getElementById("orgSetHiringStatus").value,
+replyWindow:document.getElementById("orgSetReplyWindow").value,
+signature:document.getElementById("orgSetSignature").value.trim()
+};
+saveLocal("creatup_org_settings",orgSettings);
+applyOrgSettingsUI();
+notify("Organization settings saved!");
+}
+
+function resetOrgSettings(){
+orgSettings={
+emailNotif:true,
+appAlerts:true,
+msgBadge:true,
+autoReply:false,
+visibility:"Public",
+hiringStatus:"Actively Hiring",
+replyWindow:"2-3 business days",
+signature:"Best regards, Hiring Team"
+};
+saveLocal("creatup_org_settings",orgSettings);
+applyOrgSettingsUI();
+notify("Settings reset to defaults!");
+}
+
+function logoutOrg(){
+localStorage.removeItem("token");
+localStorage.removeItem("role");
+window.location.replace("./index.html");
+}
+
 /* GLOBAL SEARCH */
 document.getElementById("globalSearch").oninput=function(){
 const q=this.value.toLowerCase();
@@ -643,8 +1282,11 @@ renderTalent();
 };
 
 /* INITIALIZE */
+applyOrgSettingsUI();
+renderInbox();
 renderTalent();
 renderApplications();
+renderAnalytics();
 document.getElementById("recommendedTalent").innerHTML=talents.slice(0,3).map(talentCard).join("");
 verifyOrganizationSession();
 </script>
