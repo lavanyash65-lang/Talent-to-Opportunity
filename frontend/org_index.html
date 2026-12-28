@@ -730,9 +730,9 @@ document.getElementById("applicationsTable").innerHTML=applications.map(a=>`
 <td>${a.portfolio}</td>
 <td><span class="status ${a.status.replace(" ","-")}">${a.status}</span></td>
 <td>
-<button class="small-btn" onclick="changeStatus(${a.id},'Shortlisted')">Shortlist</button>
-<button class="small-btn" onclick="changeStatus(${a.id},'Hired')">Hire</button>
-<button class="small-btn" onclick="changeStatus(${a.id},'Rejected')">Reject</button>
+<button class="small-btn" onclick="changeStatus('${a.id}','Shortlisted')">Shortlist</button>
+<button class="small-btn" onclick="changeStatus('${a.id}','Hired')">Hire</button>
+<button class="small-btn" onclick="changeStatus('${a.id}','Rejected')">Reject</button>
 </td>
 </tr>`).join("");
 
@@ -788,6 +788,7 @@ throw new Error(result.message||"Unable to load opportunities");
 
 opportunities=result.opportunities||[];
 renderManage();
+await loadApplications();
 }catch(error){
 console.error("LOAD OPPORTUNITIES ERROR:",error);
 notify(error.message||"Unable to load opportunities");
