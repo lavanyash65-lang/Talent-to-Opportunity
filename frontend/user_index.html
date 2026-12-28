@@ -2586,6 +2586,7 @@ svg.icon {
             <h1>Messages</h1>
             <p>Communicate directly with organizations interested in your talent.</p>
         </div>
+        <button class="btn" type="button" onclick="startNewConversation()">+ New Message</button>
     </div>
 
     <div class="inbox-layout">
@@ -3789,6 +3790,26 @@ document.getElementById("profileForm").addEventListener("submit", async function
 
 /* MESSAGES - DATABASE BACKED */
 let userMessagesApiReady = false;
+async function startNewConversation() {
+    const email = prompt("Enter the registered organization email address:");
+    if (!email || !email.trim()) return;
+    const content = prompt("Write your first message:");
+    if (!content || !content.trim()) return;
+    try {
+        const response = await fetch(`${API_BASE}/messages`, {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ receiverEmail: email.trim(), content: content.trim() })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Could not start conversation");
+        await loadUserConversations();
+        const otherId = data.data.receiver.id;
+        activeThreadId = String(otherId);
+        await loadUserConversations();
+        if (activeThreadId) await loadUserConversation(activeThreadId);
+        toast("Message sent successfully!");
+    } catch (error) { toast(error.message || "Could not start conversation"); }
+}
 function updateMessageBadge() {
     const unread = threads.filter(t => t.unread).length;
     const badge = document.getElementById("navMsgBadge");
