@@ -516,21 +516,14 @@ let talents = [
 {id:3,name:"Srishti N",category:"Music",skills:"Music Production",rating:4.9,initials:"SN"},
 {id:4,name:"Rohan K",category:"Videography",skills:"Video Editing, Camera",rating:4.6,initials:"RK"},
 {id:5,name:"Megha S",category:"Graphic Design",skills:"Illustration, Design",rating:4.8,initials:"MS"},
-{id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"},
-{id:7,name:"Nisha M",category:"Photography",skills:"Product Photography, Lightroom",rating:4.7,initials:"NM"},
-{id:8,name:"Kiran V",category:"Videography",skills:"Cinematography, Premiere Pro",rating:4.6,initials:"KV"},
-{id:9,name:"Ananya D",category:"Graphic Design",skills:"UI Design, Illustrator",rating:4.9,initials:"AD"},
-{id:10,name:"Rahul B",category:"Marketing",skills:"Social Media, Campaign Strategy",rating:4.5,initials:"RB"},
-{id:11,name:"Pooja R",category:"Advertising",skills:"Copywriting, Brand Content",rating:4.8,initials:"PR"},
-{id:12,name:"Arjun S",category:"Music",skills:"Sound Design, Audio Mixing",rating:4.6,initials:"AS"}
+{id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"}
 ];
 
-const defaultApplications = [
+let applications = [
 {id:1,name:"Rohan K",role:"Event Coverage",portfolio:"Video Portfolio",status:"Shortlisted"},
 {id:2,name:"Megha S",role:"Brand Campaign",portfolio:"Design Portfolio",status:"Under Review"},
 {id:3,name:"Adarsh P",role:"Short Film",portfolio:"Music Portfolio",status:"Applied"}
 ];
-let applications = loadLocal("creatup_org_applications", defaultApplications);
 
 let opportunities = [];
 
@@ -589,36 +582,6 @@ role:"Photography · Editorial",
 unread:true,
 messages:[
 {sender:"talent",text:"Available for upcoming weekend shoots in Bengaluru and remote retouching.",time:"2 days ago"}
-]
-},
-{
-id:"ot4",
-name:"Nisha M",
-initials:"NM",
-role:"Product Photography",
-unread:true,
-messages:[
-{sender:"talent",text:"Hello! I would love to discuss the product photography requirements.",time:"Yesterday"}
-]
-},
-{
-id:"ot5",
-name:"Kiran V",
-initials:"KV",
-role:"Videography · Cinematography",
-unread:false,
-messages:[
-{sender:"talent",text:"I can share my latest showreel and availability for the project.",time:"3 days ago"}
-]
-},
-{
-id:"ot6",
-name:"Ananya D",
-initials:"AD",
-role:"Graphic Design · UI Design",
-unread:true,
-messages:[
-{sender:"talent",text:"Thank you for reviewing my portfolio. I am interested in collaborating.",time:"Today"}
 ]
 }
 ]);
@@ -716,7 +679,6 @@ const t=talents.find(t=>t.id===id);
 if(!t)return;
 if(!applications.some(a=>a.name===t.name)){
 applications.push({id:Date.now(),name:t.name,role:"Talent Shortlist",portfolio:"Portfolio",status:"Shortlisted"});
-saveLocal("creatup_org_applications",applications);
 }
 renderApplications();
 notify(t.name+" shortlisted!");
@@ -730,9 +692,9 @@ document.getElementById("applicationsTable").innerHTML=applications.map(a=>`
 <td>${a.portfolio}</td>
 <td><span class="status ${a.status.replace(" ","-")}">${a.status}</span></td>
 <td>
-<button class="small-btn" onclick="changeStatus('${a.id}','Shortlisted')">Shortlist</button>
-<button class="small-btn" onclick="changeStatus('${a.id}','Hired')">Hire</button>
-<button class="small-btn" onclick="changeStatus('${a.id}','Rejected')">Reject</button>
+<button class="small-btn" onclick="changeStatus(${a.id},'Shortlisted')">Shortlist</button>
+<button class="small-btn" onclick="changeStatus(${a.id},'Hired')">Hire</button>
+<button class="small-btn" onclick="changeStatus(${a.id},'Rejected')">Reject</button>
 </td>
 </tr>`).join("");
 
@@ -740,37 +702,20 @@ document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`
 <tr><td>${a.name}</td><td>${a.role}</td><td>${a.status}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("");
 
 document.getElementById("appBadge").textContent=applications.length;
-document.getElementById("totalApplicants").textContent=applications.length;
-document.getElementById("analyticsApplicants").textContent=applications.length;
-document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length;
-document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length;
+document.getElementById("totalApplicants").textContent=132+applications.length;
+document.getElementById("analyticsApplicants").textContent=132+applications.length;
+document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length+26;
+document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length+5;
 renderAnalytics();
 }
 
-async function changeStatus(id,status){
-const a=applications.find(item=>String(item.id)===String(id));
-if(!a)return;
-if(a.databaseRecord){
-try{
-const response=await fetch(API_URL+"/applications/"+id+"/status",{method:"PATCH",headers:authHeaders(),body:JSON.stringify({status})});
-const result=await response.json();
-if(!response.ok)throw new Error(result.message||"Status update failed");
+function changeStatus(id,status){
+const a=applications.find(a=>a.id===id);
+if(a){
 a.status=status;
-}catch(error){notify(error.message||'Unable to update application');return;}
-}else{a.status=status;saveLocal('creatup_org_applications',applications);}
 renderApplications();
 notify(a.name+" marked "+status);
 }
-
-async function loadApplications(){
-try{
-const response=await fetch(API_URL+"/applications",{method:"GET",headers:authHeaders()});
-const result=await response.json();
-if(!response.ok)throw new Error(result.message||"Unable to load applications");
-const records=(result.applications||[]).map(item=>({id:String(item._id),name:item.individual?.fullName||'Creative Professional',role:item.opportunity?.title||'Opportunity',portfolio:item.individual?.professionalTitle||item.individual?.category||'Portfolio',category:item.opportunity?.category||'',status:item.status||'Applied',databaseRecord:true}));
-applications=records.length?records:loadLocal('creatup_org_applications',defaultApplications);
-renderApplications();
-}catch(error){console.error('LOAD APPLICATIONS ERROR:',error);applications=loadLocal('creatup_org_applications',defaultApplications);renderApplications();notify(error.message||'Unable to load applications');}
 }
 
 /* LOAD OPPORTUNITIES FROM MONGODB */
@@ -788,7 +733,6 @@ throw new Error(result.message||"Unable to load opportunities");
 
 opportunities=result.opportunities||[];
 renderManage();
-await loadApplications();
 }catch(error){
 console.error("LOAD OPPORTUNITIES ERROR:",error);
 notify(error.message||"Unable to load opportunities");
@@ -1035,1165 +979,121 @@ document.body.style.visibility="visible";
 }
 }
 
-/* INTERACTIVE MESSAGES */
+/* INTERACTIVE MESSAGES - DATABASE BACKED */
 let orgMessagesApiReady = false;
-
-function updateOrgMsgBadge(){
-const unread=orgThreads.filter(t=>t.unread).length;
-const badge=document.getElementById("msgBadge");
-if(!badge)return;
-badge.textContent=unread;
-badge.style.display=(unread>0&&orgSettings.msgBadge)?"inline-block":"none";
+function updateOrgMsgBadge() {
+    const unread = orgThreads.filter(t => t.unread).length;
+    const badge = document.getElementById("msgBadge");
+    if (!badge) return;
+    badge.textContent = unread;
+    badge.style.display = unread && orgSettings.msgBadge ? "inline-block" : "none";
 }
-
-function messageTime(value){
-const date=new Date(value);
-return isNaN(date.getTime())?"":date.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+function orgMessageTime(value) {
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
-
-async function loadOrgConversations(){
-try{
-const response=await fetch(`${API_URL}/messages/conversations`,{headers:authHeaders()});
-const data=await response.json();
-if(!response.ok)throw new Error(data.message||"Unable to load messages");
-orgMessagesApiReady=true;
-orgThreads=(data.conversations||[]).map(c=>({
-id:c.otherId,otherId:c.otherId,otherRole:c.otherRole,
-name:c.name||"Account",initials:getInitials(c.name||"Account"),
-role:c.otherRole==="individual"?"Creative Professional":"Organization",
-unread:Number(c.unreadCount)>0,
-lastMessage:c.lastMessage||"",updatedAt:c.updatedAt,messages:[]
-}));
-if(!orgThreads.some(t=>t.id===activeOrgThreadId))activeOrgThreadId=orgThreads[0]?.id||"";
-renderInbox();
-if(activeOrgThreadId)await loadOrgConversation(activeOrgThreadId);
-}catch(error){
-console.error("MESSAGE LOAD ERROR:",error);
-orgMessagesApiReady=false;
-renderInbox();
+async function loadOrgConversations() {
+    try {
+        const response = await fetch(`${API_URL}/messages/conversations`, { headers: authHeaders() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load conversations");
+        orgMessagesApiReady = true;
+        orgThreads = (data.conversations || []).map(c => ({
+            id: c.otherId, otherId: c.otherId, otherRole: c.otherRole,
+            name: c.name || "Creative Professional", initials: getInitials(c.name || "Creative Professional"),
+            role: "Creative Professional", unread: Number(c.unreadCount) > 0,
+            lastMessage: c.lastMessage || "", updatedAt: c.updatedAt, messages: []
+        }));
+        if (!orgThreads.some(t => t.id === activeOrgThreadId)) activeOrgThreadId = orgThreads[0]?.id || "";
+        renderInbox();
+        if (activeOrgThreadId) await loadOrgConversation(activeOrgThreadId);
+    } catch (error) {
+        console.error("MESSAGE LOAD ERROR:", error);
+        orgMessagesApiReady = false;
+        renderInbox();
+    }
 }
+async function loadOrgConversation(id) {
+    const thread = orgThreads.find(t => t.id === id);
+    if (!thread || !thread.otherRole) return;
+    try {
+        const response = await fetch(`${API_URL}/messages/${thread.otherRole}/${thread.otherId}`, { headers: authHeaders() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load conversation");
+        thread.messages = (data.messages || []).map(m => ({
+            sender: m.sender?.role === "organization" ? "org" : "talent",
+            text: m.content, time: orgMessageTime(m.createdAt)
+        }));
+        thread.unread = false; renderInbox();
+    } catch (error) { console.error("CONVERSATION LOAD ERROR:", error); notify(error.message || "Unable to load conversation"); }
 }
-
-async function loadOrgConversation(id){
-const thread=orgThreads.find(t=>t.id===id);
-if(!thread||!thread.otherRole)return;
-try{
-const response=await fetch(`${API_URL}/messages/${thread.otherRole}/${thread.otherId}`,{headers:authHeaders()});
-const data=await response.json();
-if(!response.ok)throw new Error(data.message||"Unable to load conversation");
-thread.messages=(data.messages||[]).map(m=>({
-sender:m.sender?.role==="organization"?"org":"talent",
-text:m.content,time:messageTime(m.createdAt)
-}));
-thread.unread=false;
-renderInbox();
-}catch(error){console.error("CONVERSATION LOAD ERROR:",error);notify(error.message||"Unable to load conversation");}
+function renderThreads() {
+    const q = (document.getElementById("threadSearch")?.value || "").trim().toLowerCase();
+    const list = orgThreads.filter(t => !q || t.name.toLowerCase().includes(q) || t.role.toLowerCase().includes(q));
+    const container = document.getElementById("threadList");
+    if (!container) return;
+    container.innerHTML = list.length ? list.map(t => {
+        const last = t.messages[t.messages.length - 1];
+        return `<div class="thread-item ${t.id === activeOrgThreadId ? "active" : ""}" onclick="selectOrgThread('${escapeHTML(t.id)}')">
+        <div class="thread-avatar">${escapeHTML(t.initials)}</div><div class="thread-preview">
+        <div class="thread-top"><strong>${escapeHTML(t.name)}</strong><small>${escapeHTML(last ? last.time : orgMessageTime(t.updatedAt))}</small></div>
+        <div class="thread-role">${escapeHTML(t.role)}</div><div class="thread-snippet">${escapeHTML(last ? last.text : (t.lastMessage || "No messages yet"))}</div></div>
+        ${t.unread ? '<span class="unread-dot"></span>' : ""}</div>`;
+    }).join("") : '<p style="padding:14px;font-size:12.5px;color:var(--muted);">No conversations yet.</p>';
 }
-
-function renderThreads(){
-const q=(document.getElementById("threadSearch")?.value||"").trim().toLowerCase();
-const list=orgThreads.filter(t=>!q||t.name.toLowerCase().includes(q)||t.role.toLowerCase().includes(q));
-const container=document.getElementById("threadList");
-if(!container)return;
-container.innerHTML=list.length?list.map(t=>{
-const last=t.messages[t.messages.length-1];
-return `<div class="thread-item ${t.id===activeOrgThreadId?"active":""}" onclick="selectOrgThread('${escapeHTML(t.id)}')">
-<div class="thread-avatar">${escapeHTML(t.initials)}</div><div class="thread-preview">
-<div class="thread-top"><strong>${escapeHTML(t.name)}</strong><small>${escapeHTML(last?last.time:messageTime(t.updatedAt))}</small></div>
-<div class="thread-role">${escapeHTML(t.role)}</div><div class="thread-snippet">${escapeHTML(last?last.text:(t.lastMessage||"No messages yet"))}</div>
-</div>${t.unread?'<span class="unread-dot"></span>':""}</div>`;
-}).join(""):`<p style="padding:14px;font-size:12.5px;color:var(--muted);">${orgMessagesApiReady?"No conversations yet.":"No matching conversations."}</p>`;
+function renderActiveOrgChat() {
+    const thread = orgThreads.find(t => t.id === activeOrgThreadId);
+    const header = document.getElementById("chatHeader"), box = document.getElementById("chatMessages");
+    if (!header || !box) return;
+    if (!thread) { header.innerHTML = "<strong>Select a conversation</strong>"; box.innerHTML = '<p style="padding:16px;color:var(--muted);">Messages will appear here.</p>'; return; }
+    header.innerHTML = `<div class="chat-header-left"><div class="thread-avatar">${escapeHTML(thread.initials)}</div><div><strong style="display:block;font-size:14.5px;">${escapeHTML(thread.name)}</strong><span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)}</span></div></div><span class="tag">Direct Thread</span>`;
+    box.innerHTML = (thread.messages || []).map(m => `<div class="bubble-row ${m.sender}"><div class="bubble">${escapeHTML(m.text)}</div><span class="bubble-time">${escapeHTML(m.time)}</span></div>`).join("");
+    box.scrollTop = box.scrollHeight;
 }
-
-function renderActiveOrgChat(){
-const thread=orgThreads.find(t=>t.id===activeOrgThreadId);
-const header=document.getElementById("chatHeader"),box=document.getElementById("chatMessages");
-if(!header||!box)return;
-if(!thread){header.innerHTML='<div class="chat-header-left"><strong>Select a conversation</strong></div>';box.innerHTML='<p style="padding:16px;color:var(--muted);">Your messages will appear here.</p>';return;}
-header.innerHTML=`<div class="chat-header-left"><div class="thread-avatar">${escapeHTML(thread.initials)}</div><div><strong style="display:block;font-size:14.5px;">${escapeHTML(thread.name)}</strong><span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)} · Reply target: ${escapeHTML(orgSettings.replyWindow)}</span></div></div><div class="chat-header-actions"><button class="small-btn" type="button" onclick="shortlistByName('${escapeHTML(thread.name)}')">Shortlist Candidate</button><button class="small-btn" type="button" onclick="navigate('applications')">View Applications</button></div>`;
-box.innerHTML=(thread.messages||[]).map(m=>`<div class="bubble-row ${m.sender}"><div class="bubble">${escapeHTML(m.text)}</div><span class="bubble-time">${escapeHTML(m.time)}</span></div>`).join("");
-box.scrollTop=box.scrollHeight;
+async function selectOrgThread(id) {
+    activeOrgThreadId = id;
+    if (orgMessagesApiReady) { await loadOrgConversation(id); return; }
+    orgThreads = orgThreads.map(t => t.id === id ? { ...t, unread: false } : t);
+    saveLocal("creatup_org_threads", orgThreads); renderInbox();
 }
-
-async function selectOrgThread(id){
-activeOrgThreadId=id;
-if(orgMessagesApiReady){await loadOrgConversation(id);return;}
-orgThreads=orgThreads.map(t=>t.id===id?{...t,unread:false}:t);
-saveLocal("creatup_org_threads",orgThreads);renderInbox();
+async function sendOrgMessage(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    const thread = orgThreads.find(t => t.id === activeOrgThreadId);
+    if (!thread) return notify("Select a conversation first.");
+    if (orgMessagesApiReady && thread.otherId && thread.otherRole) {
+        try {
+            const response = await fetch(`${API_URL}/messages`, {
+                method: "POST", headers: authHeaders(),
+                body: JSON.stringify({ receiverId: thread.otherId, receiverRole: thread.otherRole, content: clean })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Message could not be sent");
+            thread.messages.push({ sender: "org", text: data.data.content, time: orgMessageTime(data.data.createdAt) });
+            thread.lastMessage = clean; thread.updatedAt = data.data.createdAt; renderInbox();
+        } catch (error) { notify(error.message || "Message could not be sent"); }
+        return;
+    }
+    notify("This sample profile has no registered account. Messages can be sent to registered users only.");
 }
-
-async function sendOrgMessage(text){
-const clean=String(text||"").trim();if(!clean)return;
-const thread=orgThreads.find(t=>t.id===activeOrgThreadId);
-if(!thread)return notify("Select a conversation first.");
-if(orgMessagesApiReady&&thread.otherId&&thread.otherRole){
-try{
-const response=await fetch(`${API_URL}/messages`,{method:"POST",headers:authHeaders(),body:JSON.stringify({receiverId:thread.otherId,receiverRole:thread.otherRole,content:clean})});
-const data=await response.json();if(!response.ok)throw new Error(data.message||"Message could not be sent");
-thread.messages.push({sender:"org",text:data.data.content,time:messageTime(data.data.createdAt)});
-thread.lastMessage=clean;thread.updatedAt=data.data.createdAt;renderInbox();
-}catch(error){notify(error.message||"Message could not be sent");}
-return;
+function sendQuickReply(text) { sendOrgMessage(text); }
+function openChatWithTalent(talent) {
+    const existing = orgThreads.find(t => t.name.toLowerCase() === talent.name.toLowerCase());
+    if (!existing) return notify("This sample talent has no registered account yet.");
+    activeOrgThreadId = existing.id; navigate("messages");
 }
-const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-orgThreads=orgThreads.map(t=>t.id===activeOrgThreadId?{...t,unread:false,messages:[...t.messages,{sender:"org",text:clean,time:now}]}:t);
-saveLocal("creatup_org_threads",orgThreads);renderInbox();
+function shortlistByName(name) {
+    const talent = talents.find(item => item.name === name);
+    if (talent) shortlistTalent(talent.id);
+    else if (!applications.some(a => a.name === name)) {
+        applications.push({ id: Date.now(), name, role: "Direct Outreach", portfolio: "Portfolio", status: "Shortlisted" });
+        renderApplications(); notify(name + " shortlisted!");
+    } else notify(name + " is already in Applications!");
 }
-function sendQuickReply(text){sendOrgMessage(text);}
-function openChatWithTalent(talent){
-const existing=orgThreads.find(t=>t.name.toLowerCase()===talent.name.toLowerCase());
-if(orgMessagesApiReady&&!existing){notify("This sample talent has no registered account yet. You can message registered conversations.");return;}
-let selected=existing;
-if(!selected){selected={id:"ot_"+Date.now(),name:talent.name,initials:talent.initials||getInitials(talent.name),role:`${talent.category} · ${talent.skills}`,unread:false,messages:[]};orgThreads.unshift(selected);saveLocal("creatup_org_threads",orgThreads);}
-activeOrgThreadId=selected.id;navigate("messages");renderInbox();
-}
-function shortlistByName(name){
-const t=talents.find(item=>item.name===name);
-if(t){shortlistTalent(t.id);}
-else if(!applications.some(a=>a.name===name)){applications.push({id:Date.now(),name,role:"Direct Outreach",portfolio:"Portfolio",status:"Shortlisted"});saveLocal("creatup_org_applications",applications);renderApplications();notify(name+" shortlisted!");}
-else notify(name+" is already in Applications!");
-}
-document.getElementById("chatForm").onsubmit=function(e){e.preventDefault();const input=document.getElementById("chatInput");sendOrgMessage(input.value);input.value="";};
-function renderInbox(){updateOrgMsgBadge();renderThreads();renderActiveOrgChat();}
-/* INTERACTIVE ANALYTICS */
-.analytics-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:14px 18px;background:white;border:1px solid var(--border);border-radius:15px}
-.analytics-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.analytics-controls select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:#faf8ff;font-size:13px;outline:none}
-.analytics-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
-.kpi-card{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;transition:transform .16s,box-shadow .16s}
-.kpi-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(118,33,212,.08)}
-.kpi-card small{color:var(--muted);display:block;margin-bottom:6px;font-size:12px;font-weight:bold}
-.kpi-card strong{font-size:26px;color:#18122d;display:block}
-.kpi-trend{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:bold;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d}
-.kpi-trend.purple{background:var(--light);color:var(--purple)}
-.analytics-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
-.funnel-row{padding:10px 12px;border-radius:11px;border:1px solid transparent;transition:background .15s,border-color .15s;cursor:pointer;margin-bottom:6px}
-.funnel-row:hover{background:#faf8ff;border-color:var(--border)}
-.funnel-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:7px}
-.funnel-meta strong{color:#18122d}
-.funnel-meta span{color:var(--muted);font-size:12px}
-.bar{height:10px;background:#eeeaf7;border-radius:10px;margin:0;overflow:hidden}
-.bar div{height:100%;background:linear-gradient(90deg,#7621d4,#b78aff);border-radius:10px;transition:width .35s ease}
-.bar.green div{background:linear-gradient(90deg,#16a34a,#4ade80)}
-.bar.blue div{background:linear-gradient(90deg,#2563eb,#60a5fa)}
-.bar.amber div{background:linear-gradient(90deg,#d97706,#fbbf24)}
-.bar.rose div{background:linear-gradient(90deg,#dc2626,#f87171)}
-.cat-chart{display:flex;flex-direction:column;gap:14px}
-.cat-item-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
-.opp-perf-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0ebf8;font-size:13px;gap:10px}
-.opp-perf-row:last-child{border-bottom:none}
-
-/* INTERACTIVE SETTINGS */
-.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #f0ebf8}
-.setting-row:last-child{border-bottom:none;padding-bottom:0}
-.setting-row strong{display:block;font-size:13.5px;color:#18122d}
-.setting-row span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;inset:0;background:#d6cde8;transition:.2s;border-radius:999px}
-.slider::before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;transition:.2s;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.switch input:checked+.slider{background:var(--purple)}
-.switch input:checked+.slider::before{transform:translateX(20px)}
-.hiring-badge{padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:bold;background:#dcfce7;color:#15803d}
-.hiring-badge.paused{background:#fee2e2;color:#b91c1c}
-.hiring-badge.review{background:#fef3c7;color:#92400e}
-
-@media(max-width:1100px){.stats,.analytics-kpis{grid-template-columns:repeat(2,1fr)}.grid,.analytics-grid,.settings-grid{grid-template-columns:1fr}.talent-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:900px){.inbox-layout{grid-template-columns:1fr}.inbox-sidebar{max-height:240px;border-right:none;border-bottom:1px solid var(--border)}}
-@media(max-width:700px){.sidebar{width:100%;height:auto;position:relative}.dashboard{display:block}.main{width:100%;margin:0}.menu{display:flex;flex-wrap:wrap}.menu a{padding:8px;font-size:12px}.topbar{height:auto;padding:12px;flex-wrap:wrap}.content{padding:12px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.talent-grid,.analytics-kpis{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<div class="dashboard">
-<aside class="sidebar">
-<div class="brand"><span>✦</span> Creatup</div>
-<div class="subtitle">A Talent-to-Opportunity Platform</div>
-<nav class="menu">
-<a class="active" data-page="overview">⌂ Overview</a>
-<a data-page="orgprofile">▣ Organization Profile</a>
-<a data-page="post">＋ Post Opportunity</a>
-<a data-page="manage">▤ Manage Opportunities</a>
-<a data-page="talent">♙ Discover Talent</a>
-<a data-page="applications">▱ Applications <span class="count" id="appBadge">3</span></a>
-<a data-page="messages">▢ Messages <span class="count" id="msgBadge">3</span></a>
-<a data-page="analytics">▥ Analytics</a>
-<a data-page="settings">⚙ Settings</a>
-</nav>
-</aside>
-
-<main class="main">
-<header class="topbar">
-<div class="search-box">🔍 <input id="globalSearch" placeholder="Search talent, skills, or portfolios..."></div>
-<div class="top-actions">
-<span class="hiring-badge" id="topHiringBadge">Actively Hiring</span>
-<button class="small-btn" onclick="notify()">🔔</button>
-<div class="avatar" id="orgAvatarTop">PF</div>
-<strong id="orgNameTop">PixelFrame Agency</strong>
-</div>
-</header>
-
-<div class="content">
-<section class="page active" id="overview">
-<div class="hero">
-<h1>Welcome, PixelFrame Agency! 👋</h1>
-<p>Find creative talent, manage opportunities, and build your next big project.</p>
-<button class="btn" onclick="navigate('post')">＋ Post an Opportunity</button>
-</div>
-<div class="stats">
-<div class="stat"><div class="stat-icon">♙</div><small>Total Applicants</small><strong id="totalApplicants">132</strong><br><span class="green">↑ +17%</span></div>
-<div class="stat"><div class="stat-icon">▣</div><small>Active Opportunities</small><strong id="activeCount">0</strong></div>
-<div class="stat"><div class="stat-icon">♙</div><small>Shortlisted</small><strong id="shortCount">26</strong></div>
-<div class="stat"><div class="stat-icon">✓</div><small>Hired</small><strong id="hiredCount">5</strong></div>
-</div>
-<div class="grid">
-<div class="panel">
-<div class="panel-header"><h2>Recent Applications</h2><span class="link" onclick="navigate('applications')">View All →</span></div>
-<div class="table-wrap">
-<table><thead><tr><th>Candidate</th><th>Opportunity</th><th>Status</th><th>Action</th></tr></thead><tbody id="recentApps"></tbody></table>
-</div>
-</div>
-<div class="panel">
-<div class="panel-header"><h2>Recommended Talent</h2><span class="link" onclick="navigate('talent')">View All →</span></div>
-<div class="talent-grid" id="recommendedTalent"></div>
-</div>
-</div>
-</section>
-
-<section class="page" id="orgprofile">
-<div class="panel">
-<div class="panel-header"><h2>Organization Profile</h2></div>
-<form id="orgForm">
-<div class="form-grid">
-<div class="form-group"><label>Organization Name</label><input id="orgName" required></div>
-<div class="form-group"><label>Industry</label><select id="orgIndustry"><option>Media & Entertainment</option><option>Advertising</option><option>Marketing</option><option>Music</option><option>Photography</option></select></div>
-<div class="form-group"><label>Email</label><input id="orgEmail" type="email" required></div>
-<div class="form-group"><label>Location</label><input id="orgLocation"></div>
-<div class="form-group full"><label>About Organization</label><textarea id="orgAbout" rows="4"></textarea></div>
-<div class="form-group full"><label>Website</label><input id="orgWebsite" type="url" placeholder="https://yourwebsite.com"></div>
-</div>
-<button class="btn" type="submit">Save Profile</button>
-</form>
-</div>
-</section>
-
-<section class="page" id="post">
-<div class="panel">
-<div class="panel-header"><h2>Post a New Opportunity</h2></div>
-<form id="opportunityForm">
-<div class="form-grid">
-<div class="form-group"><label>Opportunity Title</label><input id="opTitle" placeholder="e.g. Event Photographer" required></div>
-<div class="form-group"><label>Category</label><select id="opCategory" required><option value="">Select Category</option><option>Photography</option><option>Videography</option><option>Graphic Design</option><option>Music</option><option>Marketing</option><option>Advertising</option><option>Entertainment</option></select></div>
-<div class="form-group"><label>Work Type</label><select id="opType"><option>Freelance</option><option>Project-Based</option><option>Part-Time</option><option>Full-Time</option></select></div>
-<div class="form-group"><label>Location</label><input id="opLocation" placeholder="Remote / Bengaluru"></div>
-<div class="form-group"><label>Budget / Payment</label><input id="opBudget" placeholder="e.g. ₹5,000 - ₹10,000"></div>
-<div class="form-group"><label>Application Deadline</label><input id="opDeadline" type="date" required></div>
-<div class="form-group full"><label>Description</label><textarea id="opDescription" rows="4" placeholder="Describe the work, requirements and expectations..." required></textarea></div>
-<div class="form-group full"><label>Required Skills</label><input id="opSkills" placeholder="Photography, Editing, Photoshop..."></div>
-</div>
-<button class="btn" id="publishButton" type="submit">Publish Opportunity</button>
-</form>
-</div>
-</section>
-
-<section class="page" id="manage">
-<div class="panel">
-<div class="panel-header"><h2>Manage Opportunities</h2><button class="btn" onclick="navigate('post')">+ Post New</button></div>
-<div class="table-wrap">
-<table><thead><tr><th>Opportunity</th><th>Category</th><th>Applicants</th><th>Status</th><th>Action</th></tr></thead><tbody id="opTable"></tbody></table>
-</div>
-</div>
-</section>
-
-<section class="page" id="talent">
-<div class="panel">
-<div class="panel-header"><h2>Discover Creative Talent</h2></div>
-<div class="form-group"><input id="talentSearch" placeholder="Search by name, skill or category..." oninput="renderTalent()"></div>
-<div class="form-group"><select id="talentCategory" onchange="renderTalent()"><option value="">All Categories</option><option>Photography</option><option>Videography</option><option>Graphic Design</option><option>Music</option><option>Marketing</option></select></div>
-<div class="talent-grid" id="talentGrid"></div>
-</div>
-</section>
-
-<section class="page" id="applications">
-<div class="panel">
-<div class="panel-header"><h2>Applications</h2></div>
-<div class="table-wrap">
-<table><thead><tr><th>Candidate</th><th>Role</th><th>Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="applicationsTable"></tbody></table>
-</div>
-</div>
-</section>
-
-<section class="page" id="messages">
-<div class="panel" style="padding:0;border:none;background:transparent;">
-<div class="panel-header" style="margin-bottom:14px;">
-<div>
-<h2>Messages</h2>
-<p style="font-size:12.5px;color:var(--muted);margin-top:3px;">Chat directly with applicants and shortlisted creative talent.</p>
-</div>
-<button class="btn outline" type="button" onclick="navigate('talent')">+ Message Talent</button>
-</div>
-<div class="inbox-layout">
-<div class="inbox-sidebar">
-<div class="inbox-search">
-<input id="threadSearch" placeholder="Search candidates or roles..." oninput="renderThreads()">
-</div>
-<div class="thread-list" id="threadList"></div>
-</div>
-<div class="chat-pane">
-<div class="chat-header" id="chatHeader"></div>
-<div class="chat-messages" id="chatMessages"></div>
-<div class="chat-quick-replies">
-<button class="chip-btn" type="button" onclick="sendQuickReply('Thanks for reaching out! Can you share your latest portfolio?')">Request Portfolio</button>
-<button class="chip-btn" type="button" onclick="sendQuickReply('We would love to schedule a quick intro call this week.')">Schedule Call</button>
-<button class="chip-btn" type="button" onclick="sendQuickReply('You have been shortlisted for the next round!')">Confirm Shortlist</button>
-</div>
-<form class="chat-composer" id="chatForm">
-<input id="chatInput" placeholder="Write a message to candidate..." autocomplete="off">
-<button class="btn" type="submit">Send</button>
-</form>
-</div>
-</div>
-</div>
-</section>
-
-<section class="page" id="analytics">
-<div class="analytics-toolbar">
-<div>
-<h2 style="font-size:19px;">Organization Analytics</h2>
-<p style="font-size:12.5px;color:var(--muted);margin-top:2px;">Interactive hiring pipeline, opportunity performance, and applicant insights.</p>
-</div>
-<div class="analytics-controls">
-<select id="analyticsRange" onchange="renderAnalytics()">
-<option value="30d">Last 30 Days</option>
-<option value="7d">Last 7 Days</option>
-<option value="90d">Last 90 Days</option>
-<option value="all">All Time</option>
-</select>
-<select id="analyticsCategory" onchange="renderAnalytics()">
-<option value="">All Categories</option>
-<option>Photography</option>
-<option>Videography</option>
-<option>Graphic Design</option>
-<option>Music</option>
-<option>Marketing</option>
-<option>Advertising</option>
-</select>
-<button class="btn outline" type="button" onclick="exportAnalyticsSummary()">Export Summary</button>
-</div>
-</div>
-
-<div class="analytics-kpis">
-<div class="kpi-card">
-<small>Total Applicants</small>
-<strong id="analyticsApplicants">135</strong>
-<span class="kpi-trend" id="kpiAppTrend">↑ +17% vs prior period</span>
-</div>
-<div class="kpi-card">
-<small>Shortlist Rate</small>
-<strong id="analyticsShortRate">0%</strong>
-<span class="kpi-trend purple" id="kpiShortSub">0 shortlisted candidates</span>
-</div>
-<div class="kpi-card">
-<small>Hire Conversion</small>
-<strong id="analyticsHireRate">0%</strong>
-<span class="kpi-trend" id="kpiHireSub">0 successful hires</span>
-</div>
-<div class="kpi-card">
-<small>Active Engagement</small>
-<strong id="analyticsEngagement">0%</strong>
-<span class="kpi-trend purple" id="kpiOppSub">0 active opportunities</span>
-</div>
-</div>
-
-<div class="analytics-grid">
-<div class="panel">
-<div class="panel-header">
-<div>
-<h2>Hiring Pipeline Breakdown</h2>
-<p style="font-size:12px;color:var(--muted);margin-top:2px;">Click any stage to review matching candidates in Applications</p>
-</div>
-</div>
-<div id="pipelineFunnel"></div>
-</div>
-
-<div class="panel">
-<div class="panel-header">
-<div>
-<h2>Interest by Creative Category</h2>
-<p style="font-size:12px;color:var(--muted);margin-top:2px;">Applicant share across creative disciplines</p>
-</div>
-</div>
-<div class="cat-chart" id="categoryBreakdown"></div>
-</div>
-</div>
-
-<div class="panel">
-<div class="panel-header">
-<div>
-<h2>Published Opportunity Performance</h2>
-<p style="font-size:12px;color:var(--muted);margin-top:2px;">Live metrics from your organization's published roles</p>
-</div>
-<button class="link" type="button" onclick="navigate('manage')">Manage Roles →</button>
-</div>
-<div id="oppPerformanceList"></div>
-</div>
-</section>
-
-<section class="page" id="settings">
-<div class="panel-header" style="margin-bottom:16px;">
-<div>
-<h2 style="font-size:21px;">Organization Settings</h2>
-<p style="font-size:13px;color:var(--muted);margin-top:3px;">Configure hiring preferences, notifications, visibility, and account controls.</p>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;">
-<button class="btn outline" type="button" onclick="resetOrgSettings()">Reset Defaults</button>
-<button class="btn" type="button" onclick="saveOrgSettings()">Save All Settings</button>
-</div>
-</div>
-
-<div class="settings-grid">
-<div class="panel">
-<div class="panel-header"><h2>Notifications & Alerts</h2></div>
-<div class="setting-row">
-<div>
-<strong>Email Notifications</strong>
-<span>Receive daily email summaries for new applicants</span>
-</div>
-<label class="switch"><input type="checkbox" id="orgSetEmail" checked><span class="slider"></span></label>
-</div>
-<div class="setting-row">
-<div>
-<strong>Applicant Status Alerts</strong>
-<span>Notify when candidates accept interviews or update portfolios</span>
-</div>
-<label class="switch"><input type="checkbox" id="orgSetAppAlerts" checked><span class="slider"></span></label>
-</div>
-<div class="setting-row">
-<div>
-<strong>Message Unread Badge</strong>
-<span>Show unread candidate count in the sidebar navigation</span>
-</div>
-<label class="switch"><input type="checkbox" id="orgSetMsgBadge" checked><span class="slider"></span></label>
-</div>
-<div class="setting-row">
-<div>
-<strong>Auto-Acknowledge Applications</strong>
-<span>Automatically send confirmation message when talent applies</span>
-</div>
-<label class="switch"><input type="checkbox" id="orgSetAutoReply"><span class="slider"></span></label>
-</div>
-</div>
-
-<div class="panel">
-<div class="panel-header"><h2>Visibility & Hiring Status</h2></div>
-<div class="form-group">
-<label for="orgSetVisibility">Organization Visibility</label>
-<select id="orgSetVisibility">
-<option value="Public">Public — Visible to all creative talent</option>
-<option value="Verified">Verified Talent Only</option>
-<option value="Private">Private — Invite only</option>
-</select>
-</div>
-<div class="form-group">
-<label for="orgSetHiringStatus">Hiring Status Badge</label>
-<select id="orgSetHiringStatus">
-<option value="Actively Hiring">Actively Hiring</option>
-<option value="Reviewing Portfolios">Reviewing Portfolios</option>
-<option value="Hiring Paused">Hiring Paused</option>
-</select>
-</div>
-<div class="form-group">
-<label for="orgSetReplyWindow">Expected Response Window</label>
-<select id="orgSetReplyWindow">
-<option value="24 hours">Within 24 hours</option>
-<option value="2-3 business days">2–3 business days</option>
-<option value="1 week">Within 1 week</option>
-</select>
-</div>
-</div>
-</div>
-
-<div class="panel">
-<div class="panel-header">
-<div>
-<h2>Communication & Session</h2>
-<p style="font-size:12px;color:var(--muted);margin-top:2px;">Customize default message signature or sign out of your organization account</p>
-</div>
-</div>
-<div class="form-grid">
-<div class="form-group full">
-<label for="orgSetSignature">Default Candidate Message Signature</label>
-<input id="orgSetSignature" placeholder="e.g. Best regards, Hiring Team at PixelFrame Agency">
-</div>
-</div>
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid #f0ebf8;padding-top:16px;margin-top:6px;">
-<button class="btn outline" type="button" style="border-color:#dc2626;color:#dc2626;" onclick="logoutOrg()">Logout of Account</button>
-<button class="btn" type="button" onclick="saveOrgSettings()">Save All Settings</button>
-</div>
-</div>
-</section>
-</div>
-</main>
-</div>
-
-<div class="modal" id="talentModal">
-<div class="modal-content">
-<button class="close" onclick="closeModal()">×</button>
-<h2 id="modalTalentName"></h2>
-<p id="modalTalentDetails"></p><br>
-<button class="btn" id="modalSendMsgBtn" type="button">Send Message</button>
-<button class="btn outline" type="button" onclick="closeModal()">Close</button>
-</div>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-const API_URL = "http://localhost:5000/api";
-let talents = [
-{id:1,name:"Srushti R",category:"Photography",skills:"Photography, Editing",rating:4.8,initials:"SR"},
-{id:2,name:"Vaishnavi S",category:"Graphic Design",skills:"Photoshop, Branding",rating:4.7,initials:"VS"},
-{id:3,name:"Srishti N",category:"Music",skills:"Music Production",rating:4.9,initials:"SN"},
-{id:4,name:"Rohan K",category:"Videography",skills:"Video Editing, Camera",rating:4.6,initials:"RK"},
-{id:5,name:"Megha S",category:"Graphic Design",skills:"Illustration, Design",rating:4.8,initials:"MS"},
-{id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"},
-{id:7,name:"Nisha M",category:"Photography",skills:"Product Photography, Lightroom",rating:4.7,initials:"NM"},
-{id:8,name:"Kiran V",category:"Videography",skills:"Cinematography, Premiere Pro",rating:4.6,initials:"KV"},
-{id:9,name:"Ananya D",category:"Graphic Design",skills:"UI Design, Illustrator",rating:4.9,initials:"AD"},
-{id:10,name:"Rahul B",category:"Marketing",skills:"Social Media, Campaign Strategy",rating:4.5,initials:"RB"},
-{id:11,name:"Pooja R",category:"Advertising",skills:"Copywriting, Brand Content",rating:4.8,initials:"PR"},
-{id:12,name:"Arjun S",category:"Music",skills:"Sound Design, Audio Mixing",rating:4.6,initials:"AS"}
-];
-
-const defaultApplications = [
-{id:1,name:"Rohan K",role:"Event Coverage",portfolio:"Video Portfolio",status:"Shortlisted"},
-{id:2,name:"Megha S",role:"Brand Campaign",portfolio:"Design Portfolio",status:"Under Review"},
-{id:3,name:"Adarsh P",role:"Short Film",portfolio:"Music Portfolio",status:"Applied"}
-];
-let applications = loadLocal("creatup_org_applications", defaultApplications);
-
-let opportunities = [];
-
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[ch]);
-}
-
-function getInitials(name){
-return String(name||"PF").trim().split(/\s+/).map(p=>p[0]).join("").substring(0,2).toUpperCase()||"PF";
-}
-
-function loadLocal(key,fallback){
-try{
-const raw=localStorage.getItem(key);
-return raw?JSON.parse(raw):JSON.parse(JSON.stringify(fallback));
-}catch{
-return JSON.parse(JSON.stringify(fallback));
-}
-}
-
-function saveLocal(key,value){
-try{
-localStorage.setItem(key,JSON.stringify(value));
-}catch{
-// ignore storage errors
-}
-}
-
-let orgThreads = loadLocal("creatup_org_threads",[
-{
-id:"ot1",
-name:"Rohan K",
-initials:"RK",
-role:"Event Coverage · Videography",
-unread:true,
-messages:[
-{sender:"talent",text:"Hello! I am very interested in your Event Photography & Coverage opportunity.",time:"09:40 AM"},
-{sender:"talent",text:"I have 4 years of live event experience and can share my reel.",time:"09:41 AM"}
-]
-},
-{
-id:"ot2",
-name:"Megha S",
-initials:"MS",
-role:"Brand Campaign · Graphic Design",
-unread:true,
-messages:[
-{sender:"talent",text:"Hi team, I just shared my updated graphic design portfolio for the Brand Campaign role.",time:"Yesterday"}
-]
-},
-{
-id:"ot3",
-name:"Srushti R",
-initials:"SR",
-role:"Photography · Editorial",
-unread:true,
-messages:[
-{sender:"talent",text:"Available for upcoming weekend shoots in Bengaluru and remote retouching.",time:"2 days ago"}
-]
-},
-{
-id:"ot4",
-name:"Nisha M",
-initials:"NM",
-role:"Product Photography",
-unread:true,
-messages:[
-{sender:"talent",text:"Hello! I would love to discuss the product photography requirements.",time:"Yesterday"}
-]
-},
-{
-id:"ot5",
-name:"Kiran V",
-initials:"KV",
-role:"Videography · Cinematography",
-unread:false,
-messages:[
-{sender:"talent",text:"I can share my latest showreel and availability for the project.",time:"3 days ago"}
-]
-},
-{
-id:"ot6",
-name:"Ananya D",
-initials:"AD",
-role:"Graphic Design · UI Design",
-unread:true,
-messages:[
-{sender:"talent",text:"Thank you for reviewing my portfolio. I am interested in collaborating.",time:"Today"}
-]
-}
-]);
-
-let activeOrgThreadId = orgThreads[0]?.id || "ot1";
-
-let orgSettings = loadLocal("creatup_org_settings",{
-emailNotif:true,
-appAlerts:true,
-msgBadge:true,
-autoReply:false,
-visibility:"Public",
-hiringStatus:"Actively Hiring",
-replyWindow:"2-3 business days",
-signature:"Best regards, Hiring Team"
-});
-
-function getToken(){
-return localStorage.getItem("token");
-}
-
-function authHeaders(){
-return {
-"Content-Type":"application/json",
-"Authorization":`Bearer ${getToken()}`
+document.getElementById("chatForm").onsubmit = function(e) {
+    e.preventDefault(); const input = document.getElementById("chatInput"); sendOrgMessage(input.value); input.value = "";
 };
-}
-
-function notify(message="You have 3 new notifications!"){
-const toast=document.getElementById("toast");
-toast.textContent=message;
-toast.style.display="block";
-setTimeout(()=>toast.style.display="none",2500);
-}
-
-function navigate(page){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-document.getElementById(page).classList.add("active");
-document.querySelectorAll("[data-page]").forEach(a=>a.classList.remove("active"));
-document.querySelector(`[data-page="${page}"]`)?.classList.add("active");
-
-if(page==="talent")renderTalent();
-if(page==="applications")renderApplications();
-if(page==="manage")renderManage();
-if(page==="messages")renderInbox();
-if(page==="analytics")renderAnalytics();
-if(page==="settings")applyOrgSettingsUI();
-window.scrollTo({top:0,behavior:"smooth"});
-}
-
-document.querySelectorAll("[data-page]").forEach(a=>{
-a.onclick=()=>navigate(a.dataset.page);
-});
-
-function talentCard(t){
-return `<div class="talent-card">
-<div class="talent-avatar">${t.initials}</div>
-<h3>${t.name}</h3>
-<p>${t.category}</p>
-<span class="tag">⭐ ${t.rating}</span>
-<p>${t.skills}</p>
-<button class="small-btn" onclick="viewTalent(${t.id})">View Profile</button>
-<button class="small-btn" onclick="shortlistTalent(${t.id})">Shortlist</button>
-</div>`;
-}
-
-function renderTalent(){
-const q=(document.getElementById("talentSearch")?.value||"").toLowerCase();
-const category=document.getElementById("talentCategory")?.value||"";
-const filtered=talents.filter(t=>
-(!q||t.name.toLowerCase().includes(q)||t.skills.toLowerCase().includes(q)||t.category.toLowerCase().includes(q))&&
-(!category||t.category===category)
-);
-document.getElementById("talentGrid").innerHTML=filtered.map(talentCard).join("")||"<p>No talent found.</p>";
-}
-
-function viewTalent(id){
-const t=talents.find(t=>t.id===id);
-if(!t)return;
-document.getElementById("modalTalentName").textContent=t.name;
-document.getElementById("modalTalentDetails").textContent=t.category+" | "+t.skills+" | Rating "+t.rating;
-document.getElementById("modalSendMsgBtn").onclick=()=>{
-closeModal();
-openChatWithTalent(t);
-};
-document.getElementById("talentModal").classList.add("show");
-}
-
-function closeModal(){
-document.getElementById("talentModal").classList.remove("show");
-}
-
-function shortlistTalent(id){
-const t=talents.find(t=>t.id===id);
-if(!t)return;
-if(!applications.some(a=>a.name===t.name)){
-applications.push({id:Date.now(),name:t.name,role:"Talent Shortlist",portfolio:"Portfolio",status:"Shortlisted"});
-saveLocal("creatup_org_applications",applications);
-}
-renderApplications();
-notify(t.name+" shortlisted!");
-}
-
-function renderApplications(){
-document.getElementById("applicationsTable").innerHTML=applications.map(a=>`
-<tr>
-<td><b>${a.name}</b></td>
-<td>${a.role}</td>
-<td>${a.portfolio}</td>
-<td><span class="status ${a.status.replace(" ","-")}">${a.status}</span></td>
-<td>
-<button class="small-btn" onclick="changeStatus('${a.id}','Shortlisted')">Shortlist</button>
-<button class="small-btn" onclick="changeStatus('${a.id}','Hired')">Hire</button>
-<button class="small-btn" onclick="changeStatus('${a.id}','Rejected')">Reject</button>
-</td>
-</tr>`).join("");
-
-document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`
-<tr><td>${a.name}</td><td>${a.role}</td><td>${a.status}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("");
-
-document.getElementById("appBadge").textContent=applications.length;
-document.getElementById("totalApplicants").textContent=applications.length;
-document.getElementById("analyticsApplicants").textContent=applications.length;
-document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length;
-document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length;
-renderAnalytics();
-}
-
-async function changeStatus(id,status){
-const a=applications.find(item=>String(item.id)===String(id));
-if(!a)return;
-if(a.databaseRecord){
-try{
-const response=await fetch(API_URL+"/applications/"+id+"/status",{method:"PATCH",headers:authHeaders(),body:JSON.stringify({status})});
-const result=await response.json();
-if(!response.ok)throw new Error(result.message||"Status update failed");
-a.status=status;
-}catch(error){notify(error.message||'Unable to update application');return;}
-}else{a.status=status;saveLocal('creatup_org_applications',applications);}
-renderApplications();
-notify(a.name+" marked "+status);
-}
-
-async function loadApplications(){
-try{
-const response=await fetch(API_URL+"/applications",{method:"GET",headers:authHeaders()});
-const result=await response.json();
-if(!response.ok)throw new Error(result.message||"Unable to load applications");
-const records=(result.applications||[]).map(item=>({id:String(item._id),name:item.individual?.fullName||'Creative Professional',role:item.opportunity?.title||'Opportunity',portfolio:item.individual?.professionalTitle||item.individual?.category||'Portfolio',category:item.opportunity?.category||'',status:item.status||'Applied',databaseRecord:true}));
-applications=records.length?records:loadLocal('creatup_org_applications',defaultApplications);
-renderApplications();
-}catch(error){console.error('LOAD APPLICATIONS ERROR:',error);applications=loadLocal('creatup_org_applications',defaultApplications);renderApplications();notify(error.message||'Unable to load applications');}
-}
-
-/* LOAD OPPORTUNITIES FROM MONGODB */
-async function loadOpportunities(){
-try{
-const response=await fetch(`${API_URL}/opportunities`,{
-method:"GET",
-headers:authHeaders()
-});
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.message||"Unable to load opportunities");
-}
-
-opportunities=result.opportunities||[];
-renderManage();
-await loadApplications();
-}catch(error){
-console.error("LOAD OPPORTUNITIES ERROR:",error);
-notify(error.message||"Unable to load opportunities");
-}
-}
-
-/* DISPLAY OPPORTUNITIES */
-function renderManage(){
-const table=document.getElementById("opTable");
-
-if(opportunities.length===0){
-table.innerHTML='<tr><td colspan="5">No opportunities published yet.</td></tr>';
-}else{
-table.innerHTML=opportunities.map(o=>`
-<tr>
-<td><b>${o.title}</b></td>
-<td>${o.category}</td>
-<td>${o.applicants||0}</td>
-<td><span class="status">${o.status}</span></td>
-<td>
-<button class="small-btn" onclick="toggleOpportunity('${o._id}')">${o.status==="Active"?"Close":"Activate"}</button>
-<button class="small-btn" onclick="deleteOpportunity('${o._id}')">Delete</button>
-</td>
-</tr>`).join("");
-}
-
-document.getElementById("activeCount").textContent=
-opportunities.filter(o=>o.status==="Active").length;
-renderAnalytics();
-}
-
-/* CHANGE OPPORTUNITY STATUS */
-async function toggleOpportunity(id){
-try{
-const opportunity=opportunities.find(o=>o._id===id);
-if(!opportunity)return;
-
-const newStatus=opportunity.status==="Active"?"Closed":"Active";
-
-const response=await fetch(`${API_URL}/opportunities/${id}/status`,{
-method:"PATCH",
-headers:authHeaders(),
-body:JSON.stringify({status:newStatus})
-});
-
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.message||"Status update failed");
-}
-
-await loadOpportunities();
-notify("Opportunity status updated!");
-}catch(error){
-console.error(error);
-notify(error.message||"Unable to update status");
-}
-}
-
-/* DELETE OPPORTUNITY */
-async function deleteOpportunity(id){
-if(!confirm("Are you sure you want to delete this opportunity?"))return;
-
-try{
-const response=await fetch(`${API_URL}/opportunities/${id}`,{
-method:"DELETE",
-headers:authHeaders()
-});
-
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.message||"Delete failed");
-}
-
-await loadOpportunities();
-notify("Opportunity deleted successfully!");
-}catch(error){
-console.error(error);
-notify(error.message||"Unable to delete opportunity");
-}
-}
-
-/* PUBLISH OPPORTUNITY TO MONGODB */
-document.getElementById("opportunityForm").onsubmit=async function(e){
-e.preventDefault();
-
-const token=getToken();
-if(!token){
-notify("Please login again.");
-return;
-}
-
-const button=document.getElementById("publishButton");
-button.disabled=true;
-button.textContent="Publishing...";
-
-const opportunityData={
-title:document.getElementById("opTitle").value.trim(),
-category:document.getElementById("opCategory").value,
-workType:document.getElementById("opType").value,
-location:document.getElementById("opLocation").value.trim(),
-budget:document.getElementById("opBudget").value.trim(),
-deadline:document.getElementById("opDeadline").value,
-description:document.getElementById("opDescription").value.trim(),
-skills:document.getElementById("opSkills").value.trim()
-};
-
-try{
-const response=await fetch(`${API_URL}/opportunities`,{
-method:"POST",
-headers:authHeaders(),
-body:JSON.stringify(opportunityData)
-});
-
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.message||"Opportunity publishing failed");
-}
-
-this.reset();
-await loadOpportunities();
-notify("Opportunity published successfully!");
-navigate("manage");
-
-}catch(error){
-console.error("PUBLISH OPPORTUNITY ERROR:",error);
-notify(error.message||"Unable to publish opportunity");
-}finally{
-button.disabled=false;
-button.textContent="Publish Opportunity";
-}
-};
-
-/* SAVE ORGANIZATION PROFILE */
-document.getElementById("orgForm").onsubmit=async function(e){
-e.preventDefault();
-
-const token=getToken();
-if(!token){
-notify("Please login again.");
-return;
-}
-
-const organizationName=document.getElementById("orgName").value.trim();
-const industry=document.getElementById("orgIndustry").value;
-const email=document.getElementById("orgEmail").value.trim();
-const location=document.getElementById("orgLocation").value.trim();
-const about=document.getElementById("orgAbout").value.trim();
-const website=document.getElementById("orgWebsite").value.trim();
-
-try{
-const response=await fetch(`${API_URL}/auth/profile`,{
-method:"PUT",
-headers:authHeaders(),
-body:JSON.stringify({organizationName,industry,email,location,about,website})
-});
-
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.message||"Profile update failed");
-}
-
-const profile=result.profile;
-document.getElementById("orgName").value=profile.organizationName||"";
-document.getElementById("orgIndustry").value=profile.industry||"";
-document.getElementById("orgEmail").value=profile.email||"";
-document.getElementById("orgLocation").value=profile.location||"";
-document.getElementById("orgAbout").value=profile.about||"";
-document.getElementById("orgWebsite").value=profile.website||"";
-
-document.getElementById("orgNameTop").textContent=profile.organizationName||"";
-document.getElementById("orgAvatarTop").textContent=getInitials(profile.organizationName);
-document.querySelector(".hero h1").textContent="Welcome, "+(profile.organizationName||"Organization")+"! 👋";
-
-notify("Organization profile saved successfully!");
-}catch(error){
-console.error("PROFILE UPDATE ERROR:",error);
-notify(error.message||"Unable to save profile");
-}
-};
-
-/* LOAD ORGANIZATION PROFILE */
-async function verifyOrganizationSession(){
-document.body.style.visibility="hidden";
-
-const token=getToken();
-const role=localStorage.getItem("role");
-
-if(!token||role!=="organization"){
-localStorage.removeItem("token");
-localStorage.removeItem("role");
-window.location.replace("/");
-return;
-}
-
-try{
-const response=await fetch(`${API_URL}/auth/profile`,{
-method:"GET",
-headers:authHeaders()
-});
-
-if(!response.ok){
-localStorage.removeItem("token");
-localStorage.removeItem("role");
-window.location.replace("/");
-return;
-}
-
-const result=await response.json();
-const profile=result.profile;
-
-if(profile){
-document.getElementById("orgName").value=profile.organizationName||"";
-document.getElementById("orgNameTop").textContent=profile.organizationName||"";
-document.getElementById("orgAvatarTop").textContent=getInitials(profile.organizationName);
-document.getElementById("orgEmail").value=profile.email||"";
-document.getElementById("orgLocation").value=profile.location||"";
-document.getElementById("orgAbout").value=profile.about||"";
-document.getElementById("orgWebsite").value=profile.website||"";
-
-const industrySelect=document.getElementById("orgIndustry");
-
-if(profile.industry&&!Array.from(industrySelect.options).some(option=>option.value===profile.industry)){
-industrySelect.add(new Option(profile.industry,profile.industry));
-}
-
-industrySelect.value=profile.industry||"";
-
-document.querySelector(".hero h1").textContent=
-"Welcome, "+(profile.organizationName||"Organization")+"! 👋";
-}
-
-await loadOpportunities();
-
-}catch(error){
-console.error("SESSION ERROR:",error);
-notify("Unable to connect to server");
-}finally{
-document.body.style.visibility="visible";
-}
-}
-
-/* INTERACTIVE MESSAGES */
-function updateOrgMsgBadge(){
-const unread=orgThreads.filter(t=>t.unread).length;
-const badge=document.getElementById("msgBadge");
-if(!badge)return;
-badge.textContent=unread;
-badge.style.display=(unread>0&&orgSettings.msgBadge)?"inline-block":"none";
-}
-
-function renderThreads(){
-const q=(document.getElementById("threadSearch")?.value||"").trim().toLowerCase();
-const list=orgThreads.filter(t=>!q||t.name.toLowerCase().includes(q)||t.role.toLowerCase().includes(q));
-const container=document.getElementById("threadList");
-if(!container)return;
-
-container.innerHTML=list.length?list.map(t=>{
-const last=t.messages[t.messages.length-1];
-return `<div class="thread-item ${t.id===activeOrgThreadId?"active":""}" onclick="selectOrgThread('${escapeHTML(t.id)}')">
-<div class="thread-avatar">${escapeHTML(t.initials)}</div>
-<div class="thread-preview">
-<div class="thread-top">
-<strong>${escapeHTML(t.name)}</strong>
-<small>${escapeHTML(last?last.time:"")}</small>
-</div>
-<div class="thread-role">${escapeHTML(t.role)}</div>
-<div class="thread-snippet">${escapeHTML(last?last.text:"No messages yet")}</div>
-</div>
-${t.unread?'<span class="unread-dot"></span>':""}
-</div>`;
-}).join(""):`<p style="padding:14px;font-size:12.5px;color:var(--muted);">No matching conversations.</p>`;
-}
-
-function renderActiveOrgChat(){
-const thread=orgThreads.find(t=>t.id===activeOrgThreadId)||orgThreads[0];
-const header=document.getElementById("chatHeader");
-const box=document.getElementById("chatMessages");
-if(!thread||!header||!box)return;
-
-header.innerHTML=`<div class="chat-header-left">
-<div class="thread-avatar">${escapeHTML(thread.initials)}</div>
-<div>
-<strong style="display:block;font-size:14.5px;">${escapeHTML(thread.name)}</strong>
-<span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)} · Reply target: ${escapeHTML(orgSettings.replyWindow)}</span>
-</div>
-</div>
-<div class="chat-header-actions">
-<button class="small-btn" type="button" onclick="shortlistByName('${escapeHTML(thread.name)}')">Shortlist Candidate</button>
-<button class="small-btn" type="button" onclick="navigate('applications')">View Applications</button>
-</div>`;
-
-box.innerHTML=thread.messages.map(m=>`<div class="bubble-row ${m.sender}">
-<div class="bubble">${escapeHTML(m.text)}</div>
-<span class="bubble-time">${escapeHTML(m.time)}</span>
-</div>`).join("");
-box.scrollTop=box.scrollHeight;
-}
-
-function selectOrgThread(id){
-activeOrgThreadId=id;
-orgThreads=orgThreads.map(t=>t.id===id?{...t,unread:false}:t);
-saveLocal("creatup_org_threads",orgThreads);
-renderInbox();
-}
-
-function sendOrgMessage(text){
-const clean=String(text||"").trim();
-if(!clean)return;
-const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-orgThreads=orgThreads.map(t=>t.id===activeOrgThreadId?{...t,unread:false,messages:[...t.messages,{sender:"org",text:clean,time:now}]}:t);
-saveLocal("creatup_org_threads",orgThreads);
-renderInbox();
-}
-
-function sendQuickReply(text){
-sendOrgMessage(text);
-}
-
-function openChatWithTalent(talent){
-let existing=orgThreads.find(t=>t.name.toLowerCase()===talent.name.toLowerCase());
-if(!existing){
-existing={
-id:"ot_"+Date.now(),
-name:talent.name,
-initials:talent.initials||getInitials(talent.name),
-role:`${talent.category} · ${talent.skills}`,
-unread:false,
-messages:[{sender:"org",text:`Hi ${talent.name}, we noticed your ${talent.category} profile and would love to connect.`,time:"Just now"}]
-};
-orgThreads.unshift(existing);
-saveLocal("creatup_org_threads",orgThreads);
-}
-activeOrgThreadId=existing.id;
-navigate("messages");
-}
-
-function shortlistByName(name){
-const t=talents.find(item=>item.name===name);
-if(t){
-shortlistTalent(t.id);
-}else if(!applications.some(a=>a.name===name)){
-applications.push({id:Date.now(),name,role:"Direct Outreach",portfolio:"Portfolio",status:"Shortlisted"});
-saveLocal("creatup_org_applications",applications);
-renderApplications();
-notify(name+" shortlisted!");
-}else{
-notify(name+" is already in Applications!");
-}
-}
-
-document.getElementById("chatForm").onsubmit=function(e){
-e.preventDefault();
-const input=document.getElementById("chatInput");
-sendOrgMessage(input.value);
-input.value="";
-};
-
-function renderInbox(){
-updateOrgMsgBadge();
-renderThreads();
-renderActiveOrgChat();
-}
+function renderInbox() { updateOrgMsgBadge(); renderThreads(); renderActiveOrgChat(); }
 
 /* INTERACTIVE ANALYTICS */
 function renderAnalytics(){
@@ -2203,14 +1103,20 @@ if(!rangeEl||!catEl)return;
 
 const range=rangeEl.value;
 const cat=catEl.value;
+const scale=range==="7d"?0.35:range==="90d"?1.8:range==="all"?2.4:1;
+const catFactor=cat?0.42:1;
 
-const filteredApplications=cat?applications.filter(a=>a.category===cat||a.role===cat):applications;
+const baseApps=Math.round((132*scale*catFactor)+applications.length);
+const shortLocal=applications.filter(a=>a.status==="Shortlisted").length;
+const hiredLocal=applications.filter(a=>a.status==="Hired").length;
+const reviewLocal=applications.filter(a=>a.status==="Under Review").length;
+const rejectedLocal=applications.filter(a=>a.status==="Rejected").length;
 
-const totalApplied=filteredApplications.length;
-const totalShort=filteredApplications.filter(a=>a.status==="Shortlisted").length;
-const totalHired=filteredApplications.filter(a=>a.status==="Hired").length;
-const totalReview=filteredApplications.filter(a=>a.status==="Under Review").length;
-const totalRejected=filteredApplications.filter(a=>a.status==="Rejected").length;
+const totalShort=Math.round(26*scale*catFactor)+shortLocal;
+const totalHired=Math.round(5*scale*catFactor)+hiredLocal;
+const totalReview=Math.round(44*scale*catFactor)+reviewLocal;
+const totalRejected=Math.round(14*scale*catFactor)+rejectedLocal;
+const totalApplied=Math.max(baseApps,totalShort+totalHired+totalReview+totalRejected);
 
 const shortRate=totalApplied?Math.round((totalShort/totalApplied)*100):0;
 const hireRate=totalApplied?Math.round((totalHired/totalApplied)*100):0;
@@ -2254,7 +1160,7 @@ const baseCategories=[
 
 const catCounts=baseCategories.map(item=>{
 const oppBoost=opportunities.filter(o=>o.category===item.name).length*8;
-const val=applications.filter(a=>a.category===item.name||a.role===item.name).length+oppBoost;
+const val=Math.round((item.weight+oppBoost)*scale);
 return {name:item.name,val};
 }).filter(c=>!cat||c.name===cat);
 
