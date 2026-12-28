@@ -192,10 +192,21 @@ const getMessages = async (req, res) => {
 
 const sendMessage = async (req, res) => {
     try {
-        const { receiverId, receiverRole, content } = req.body;
+        let { receiverId, receiverRole, receiverEmail, content } = req.body;
 
         const senderId = req.user.id;
         const senderRole = req.user.role;
+
+        if (receiverEmail && typeof receiverEmail === "string") {
+            receiverRole = senderRole === "organization" ? "individual" : "organization";
+            const cleanReceiverEmail = receiverEmail.trim().toLowerCase();
+            const ReceiverModel = receiverRole === "individual" ? User : Organization;
+            const receiverByEmail = await ReceiverModel.findOne({ email: cleanReceiverEmail }).select("_id");
+            if (!receiverByEmail) {
+                return res.status(404).json({ message: "No registered account found with that email address." });
+            }
+            receiverId = receiverByEmail._id.toString();
+        }
 
         if (
             !receiverId ||
