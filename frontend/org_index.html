@@ -519,11 +519,8 @@ let talents = [
 {id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"}
 ];
 
-let applications = [
-{id:1,name:"Rohan K",role:"Event Coverage",portfolio:"Video Portfolio",status:"Shortlisted"},
-{id:2,name:"Megha S",role:"Brand Campaign",portfolio:"Design Portfolio",status:"Under Review"},
-{id:3,name:"Adarsh P",role:"Short Film",portfolio:"Music Portfolio",status:"Applied"}
-];
+let applications = [];
+let applicationsLoaded = false;
 
 let opportunities = [];
 
@@ -685,36 +682,65 @@ notify(t.name+" shortlisted!");
 }
 
 function renderApplications(){
-document.getElementById("applicationsTable").innerHTML=applications.map(a=>`
-<tr>
-<td><b>${a.name}</b></td>
-<td>${a.role}</td>
-<td>${a.portfolio}</td>
-<td><span class="status ${a.status.replace(" ","-")}">${a.status}</span></td>
+const rows=applications.map(a=>`<tr>
+<td><b>${escapeHTML(a.name)}</b></td>
+<td>${escapeHTML(a.role)}</td>
+<td>${escapeHTML(a.portfolio||"Not provided")}</td>
+<td><span class="status ${String(a.status).replace(/\\s+/g,"-")}">${escapeHTML(a.status)}</span></td>
 <td>
-<button class="small-btn" onclick="changeStatus(${a.id},'Shortlisted')">Shortlist</button>
-<button class="small-btn" onclick="changeStatus(${a.id},'Hired')">Hire</button>
-<button class="small-btn" onclick="changeStatus(${a.id},'Rejected')">Reject</button>
-</td>
-</tr>`).join("");
-
-document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`
-<tr><td>${a.name}</td><td>${a.role}</td><td>${a.status}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("");
-
+<button class="small-btn" onclick="changeStatus('${a.id}','Shortlisted')">Shortlist</button>
+<button class="small-btn" onclick="changeStatus('${a.id}','Hired')">Hire</button>
+<button class="small-btn" onclick="changeStatus('${a.id}','Rejected')">Reject</button>
+</td></tr>`).join("");
+document.getElementById("applicationsTable").innerHTML=rows||'<tr><td colspan="5">No applications received yet.</td></tr>';
+document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`<tr><td>${escapeHTML(a.name)}</td><td>${escapeHTML(a.role)}</td><td>${escapeHTML(a.status)}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("")||'<tr><td colspan="4">No recent applications.</td></tr>';
 document.getElementById("appBadge").textContent=applications.length;
-document.getElementById("totalApplicants").textContent=132+applications.length;
-document.getElementById("analyticsApplicants").textContent=132+applications.length;
-document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length+26;
-document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length+5;
+document.getElementById("totalApplicants").textContent=applications.length;
+document.getElementById("analyticsApplicants").textContent=applications.length;
+document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length;
+document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length;
 renderAnalytics();
 }
 
-function changeStatus(id,status){
-const a=applications.find(a=>a.id===id);
-if(a){
-a.status=status;
+async function loadApplications(){
+try{
+const response=await fetch(`${API_URL}/applications`,{headers:authHeaders()});
+const data=await response.json();
+if(!response.ok)throw new Error(data.message||"Unable to load applications");
+applications=(data.applications||[]).map(item=>({
+id:item._id,
+name:item.individual?.fullName||"Individual",
+role:item.opportunity?.title||"Opportunity",
+portfolio:item.individual?.professionalTitle||item.individual?.category||"Portfolio",
+status:item.status||"Applied",
+createdAt:item.createdAt
+}));
+applicationsLoaded=true;
 renderApplications();
-notify(a.name+" marked "+status);
+}catch(error){
+console.error("APPLICATION LOAD ERROR:",error);
+applicationsLoaded=false;
+applications=[];
+renderApplications();
+notify(error.message||"Unable to load applications");
+}
+}
+
+async function changeStatus(id,status){
+const application=applications.find(item=>String(item.id)===String(id));
+if(!application)return;
+try{
+const response=await fetch(`${API_URL}/applications/${encodeURIComponent(id)}/status`,{
+method:"PATCH",headers:authHeaders(),body:JSON.stringify({status})
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.message||"Unable to update application");
+application.status=status;
+renderApplications();
+notify(application.name+" marked "+status);
+}catch(error){
+console.error("APPLICATION STATUS ERROR:",error);
+notify(error.message||"Unable to update status");
 }
 }
 
@@ -1100,97 +1126,37 @@ function renderAnalytics(){
 const rangeEl=document.getElementById("analyticsRange");
 const catEl=document.getElementById("analyticsCategory");
 if(!rangeEl||!catEl)return;
-
-const range=rangeEl.value;
-const cat=catEl.value;
-const scale=range==="7d"?0.35:range==="90d"?1.8:range==="all"?2.4:1;
-const catFactor=cat?0.42:1;
-
-const baseApps=Math.round((132*scale*catFactor)+applications.length);
-const shortLocal=applications.filter(a=>a.status==="Shortlisted").length;
-const hiredLocal=applications.filter(a=>a.status==="Hired").length;
-const reviewLocal=applications.filter(a=>a.status==="Under Review").length;
-const rejectedLocal=applications.filter(a=>a.status==="Rejected").length;
-
-const totalShort=Math.round(26*scale*catFactor)+shortLocal;
-const totalHired=Math.round(5*scale*catFactor)+hiredLocal;
-const totalReview=Math.round(44*scale*catFactor)+reviewLocal;
-const totalRejected=Math.round(14*scale*catFactor)+rejectedLocal;
-const totalApplied=Math.max(baseApps,totalShort+totalHired+totalReview+totalRejected);
-
-const shortRate=totalApplied?Math.round((totalShort/totalApplied)*100):0;
-const hireRate=totalApplied?Math.round((totalHired/totalApplied)*100):0;
-
-const filteredOpps=cat?opportunities.filter(o=>o.category===cat):opportunities;
-const activeOpps=filteredOpps.filter(o=>o.status==="Active").length;
-const engagementPct=Math.min(96,58+(activeOpps*7)+(applications.length*2));
-
-document.getElementById("analyticsApplicants").textContent=totalApplied;
-document.getElementById("analyticsShortRate").textContent=shortRate+"%";
-document.getElementById("kpiShortSub").textContent=`${totalShort} shortlisted candidates`;
-document.getElementById("analyticsHireRate").textContent=hireRate+"%";
-document.getElementById("kpiHireSub").textContent=`${totalHired} successful hires`;
-document.getElementById("analyticsEngagement").textContent=engagementPct+"%";
-document.getElementById("kpiOppSub").textContent=`${activeOpps} active opportunities`;
-
+const category=catEl.value;
+const filtered=applications.filter(a=>!category||a.category===category||a.roleCategory===category);
+const total=filtered.length;
+const shortlisted=filtered.filter(a=>a.status==="Shortlisted").length;
+const hired=filtered.filter(a=>a.status==="Hired").length;
+const review=filtered.filter(a=>a.status==="Under Review"||a.status==="Applied").length;
+const rejected=filtered.filter(a=>a.status==="Rejected").length;
+const activeOpps=opportunities.filter(o=>!category||o.category===category).filter(o=>o.status==="Active").length;
+const rate=(n)=>total?Math.round(n/total*100):0;
+document.getElementById("analyticsApplicants").textContent=total;
+document.getElementById("analyticsShortRate").textContent=rate(shortlisted)+"%";
+document.getElementById("kpiShortSub").textContent=shortlisted+" shortlisted candidates";
+document.getElementById("analyticsHireRate").textContent=rate(hired)+"%";
+document.getElementById("kpiHireSub").textContent=hired+" successful hires";
+document.getElementById("analyticsEngagement").textContent=activeOpps;
+document.getElementById("kpiOppSub").textContent=activeOpps+" active opportunities";
 const stages=[
-{label:"Total Applications Received",count:totalApplied,pct:100,cls:""},
-{label:"Under Review",count:totalReview,pct:Math.min(100,Math.round((totalReview/Math.max(1,totalApplied))*100)),cls:"amber"},
-{label:"Shortlisted Candidates",count:totalShort,pct:Math.min(100,shortRate*2),cls:"green"},
-{label:"Successful Hires",count:totalHired,pct:Math.min(100,Math.max(8,hireRate*3)),cls:"blue"},
-{label:"Declined / Closed",count:totalRejected,pct:Math.min(100,Math.round((totalRejected/Math.max(1,totalApplied))*100)),cls:"rose"}
+{label:"Total Applications Received",count:total,pct:100,cls:""},
+{label:"Under Review",count:review,pct:rate(review),cls:"amber"},
+{label:"Shortlisted Candidates",count:shortlisted,pct:rate(shortlisted),cls:"green"},
+{label:"Successful Hires",count:hired,pct:rate(hired),cls:"blue"},
+{label:"Declined / Closed",count:rejected,pct:rate(rejected),cls:"rose"}
 ];
-
-document.getElementById("pipelineFunnel").innerHTML=stages.map(s=>`
-<div class="funnel-row" onclick="navigate('applications')">
-<div class="funnel-meta">
-<strong>${escapeHTML(s.label)}</strong>
-<span>${s.count} candidates (${s.pct}%)</span>
-</div>
-<div class="bar ${s.cls}"><div style="width:${s.pct}%"></div></div>
-</div>`).join("");
-
-const baseCategories=[
-{name:"Photography",weight:34},
-{name:"Graphic Design",weight:28},
-{name:"Videography",weight:21},
-{name:"Music",weight:12},
-{name:"Marketing",weight:10}
-];
-
-const catCounts=baseCategories.map(item=>{
-const oppBoost=opportunities.filter(o=>o.category===item.name).length*8;
-const val=Math.round((item.weight+oppBoost)*scale);
-return {name:item.name,val};
-}).filter(c=>!cat||c.name===cat);
-
-const maxCat=Math.max(1,...catCounts.map(c=>c.val));
-document.getElementById("categoryBreakdown").innerHTML=catCounts.map(c=>{
-const pct=Math.round((c.val/maxCat)*100);
-return `<div>
-<div class="cat-item-head"><strong>${escapeHTML(c.name)}</strong><span style="color:var(--muted);">${c.val} applicants</span></div>
-<div class="bar"><div style="width:${pct}%"></div></div>
-</div>`;
-}).join("");
-
-const perfList=document.getElementById("oppPerformanceList");
-if(!filteredOpps.length){
-perfList.innerHTML=`<p style="font-size:13px;color:var(--muted);">No published opportunities match this filter yet. Post an opportunity to track live engagement.</p>`;
-}else{
-perfList.innerHTML=filteredOpps.slice(0,5).map(o=>{
-const apps=o.applicants||0;
-return `<div class="opp-perf-row">
-<div>
-<strong>${escapeHTML(o.title)}</strong>
-<div style="font-size:12px;color:var(--muted);">${escapeHTML(o.category)} · ${escapeHTML(o.workType||"Role")}</div>
-</div>
-<div style="display:flex;align-items:center;gap:12px;">
-<span style="font-size:12.5px;color:var(--muted);">${apps} applicants</span>
-<span class="status">${escapeHTML(o.status)}</span>
-</div>
-</div>`;
-}).join("");
-}
+document.getElementById("pipelineFunnel").innerHTML=stages.map(stage=>`<div class="funnel-row" onclick="navigate('applications')"><div class="funnel-meta"><strong>${escapeHTML(stage.label)}</strong><span>${stage.count} applications (${stage.pct}%)</span></div><div class="bar ${stage.cls}"><div style="width:${stage.pct}%"></div></div></div>`).join("");
+const categoryCounts={};
+filtered.forEach(app=>{const key=app.category||app.roleCategory||"Other";categoryCounts[key]=(categoryCounts[key]||0)+1;});
+const entries=Object.entries(categoryCounts);
+const maxValue=Math.max(1,...entries.map(([,value])=>value));
+document.getElementById("categoryBreakdown").innerHTML=entries.map(([name,value])=>`<div><div class="cat-item-head"><strong>${escapeHTML(name)}</strong><span style="color:var(--muted);">${value} applications</span></div><div class="bar"><div style="width:${Math.round(value/maxValue*100)}%"></div></div></div>`).join("")||'<p style="color:var(--muted);font-size:13px;">No application category data available yet.</p>';
+const matchingOpps=opportunities.filter(o=>!category||o.category===category);
+document.getElementById("oppPerformanceList").innerHTML=matchingOpps.length?matchingOpps.map(o=>`<div class="opp-perf-row"><div><strong>${escapeHTML(o.title)}</strong><div style="font-size:12px;color:var(--muted);">${escapeHTML(o.category)} · ${escapeHTML(o.workType||"Role")}</div></div><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:12.5px;color:var(--muted);">${Number(o.applicants)||0} applicants</span><span class="status">${escapeHTML(o.status)}</span></div></div>`).join(""):'<p style="font-size:13px;color:var(--muted);">No published opportunities match this filter yet.</p>';
 }
 
 function exportAnalyticsSummary(){
@@ -1285,6 +1251,7 @@ renderApplications();
 renderAnalytics();
 document.getElementById("recommendedTalent").innerHTML=talents.slice(0,3).map(talentCard).join("");
 verifyOrganizationSession();
+loadApplications();
 </script>
 </body>
 </html>
