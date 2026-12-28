@@ -3625,7 +3625,17 @@ function updateProfileDisplay(profile) {
     document.getElementById("name").value = name;
     document.getElementById("email").value = email;
     document.getElementById("title").value = title;
-    document.getElementById("category").value = category;
+
+    // Preserve a saved category even if it is not one of the predefined options.
+    const categorySelect = document.getElementById("category");
+    if (category && !Array.from(categorySelect.options).some(option => option.value === category)) {
+        const savedCategoryOption = document.createElement("option");
+        savedCategoryOption.value = category;
+        savedCategoryOption.textContent = category;
+        categorySelect.appendChild(savedCategoryOption);
+    }
+    categorySelect.value = category;
+
     document.getElementById("bio").value = bio;
     document.getElementById("skills").value = skills;
 
