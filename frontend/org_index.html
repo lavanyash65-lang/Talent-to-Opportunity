@@ -711,6 +711,7 @@ applications=(data.applications||[]).map(item=>({
 id:item._id,
 name:item.individual?.fullName||"Individual",
 role:item.opportunity?.title||"Opportunity",
+category:item.opportunity?.category||"",
 portfolio:item.individual?.professionalTitle||item.individual?.category||"Portfolio",
 status:item.status||"Applied",
 createdAt:item.createdAt
