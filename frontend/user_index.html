@@ -2586,6 +2586,7 @@ svg.icon {
             <h1>Messages</h1>
             <p>Communicate directly with organizations interested in your talent.</p>
         </div>
+        <button class="btn" type="button" onclick="startNewConversation()">+ New Message</button>
     </div>
 
     <div class="inbox-layout">
@@ -2954,8 +2955,10 @@ function loadLocal(key, fallback) {
 function saveLocal(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-        // Ignore storage quota errors for large media previews
+        return true;
+    } catch (error) {
+        console.error("LOCAL STORAGE SAVE ERROR:", error);
+        return false;
     }
 }
 
@@ -3522,7 +3525,11 @@ document.getElementById("uploadForm").addEventListener("submit", function(e) {
             mediaUrl,
             mediaType
         });
-        saveLocal("creatup_portfolio", portfolio);
+        if (!saveLocal("creatup_portfolio", portfolio)) {
+            portfolio.shift();
+            toast("This file is too large for browser storage. Please choose a smaller image or video (under 2 MB).");
+            return;
+        }
         renderPortfolio();
         pushActivity(`Uploaded "${title}" to portfolio`, "spark");
         this.reset();
@@ -3531,6 +3538,14 @@ document.getElementById("uploadForm").addEventListener("submit", function(e) {
     };
 
     if (file) {
+        if (file.size > 2 * 1024 * 1024) {
+            toast("Please choose an image or video smaller than 2 MB so it can be saved in this browser.");
+            return;
+        }
+        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+            toast("Please select an image or video file.");
+            return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
             const mediaType = file.type.startsWith("video/") ? "video" : "image";
@@ -3611,7 +3626,17 @@ function updateProfileDisplay(profile) {
     document.getElementById("name").value = name;
     document.getElementById("email").value = email;
     document.getElementById("title").value = title;
-    document.getElementById("category").value = category;
+
+    // Preserve a saved category even if it is not one of the predefined options.
+    const categorySelect = document.getElementById("category");
+    if (category && !Array.from(categorySelect.options).some(option => option.value === category)) {
+        const savedCategoryOption = document.createElement("option");
+        savedCategoryOption.value = category;
+        savedCategoryOption.textContent = category;
+        categorySelect.appendChild(savedCategoryOption);
+    }
+    categorySelect.value = category;
+
     document.getElementById("bio").value = bio;
     document.getElementById("skills").value = skills;
 
@@ -3763,96 +3788,137 @@ document.getElementById("profileForm").addEventListener("submit", async function
     }
 });
 
-/* MESSAGES */
+/* MESSAGES - DATABASE BACKED */
+let userMessagesApiReady = false;
+async function startNewConversation() {
+    const email = prompt("Enter the registered organization email address:");
+    if (!email || !email.trim()) return;
+    const content = prompt("Write your first message:");
+    if (!content || !content.trim()) return;
+    try {
+        const response = await fetch(`${API_BASE}/messages`, {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ receiverEmail: email.trim(), content: content.trim() })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Could not start conversation");
+        await loadUserConversations();
+        const otherId = data.data.receiver.id;
+        activeThreadId = String(otherId);
+        await loadUserConversations();
+        if (activeThreadId) await loadUserConversation(activeThreadId);
+        toast("Message sent successfully!");
+    } catch (error) { toast(error.message || "Could not start conversation"); }
+}
 function updateMessageBadge() {
     const unread = threads.filter(t => t.unread).length;
     const badge = document.getElementById("navMsgBadge");
+    if (!badge) return;
     badge.textContent = unread;
     badge.style.display = unread && userSettings.msgAlerts ? "inline-block" : "none";
 }
-
+function formatMessageTime(value) {
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+async function loadUserConversations() {
+    try {
+        const response = await fetch(`${API_BASE}/messages/conversations`, { headers: authHeaders() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load messages");
+        userMessagesApiReady = true;
+        threads = (data.conversations || []).map(c => ({
+            id: c.otherId, otherId: c.otherId, otherRole: c.otherRole,
+            org: c.name || "Organization", initials: getInitials(c.name || "Organization"),
+            role: "Organization", unread: Number(c.unreadCount) > 0,
+            lastMessage: c.lastMessage || "", updatedAt: c.updatedAt, messages: []
+        }));
+        if (!threads.some(t => t.id === activeThreadId)) activeThreadId = threads[0]?.id || "";
+        renderInbox();
+        if (activeThreadId) await loadUserConversation(activeThreadId);
+    } catch (error) {
+        console.error("MESSAGE LOAD ERROR:", error);
+        userMessagesApiReady = false;
+        renderInbox();
+    }
+}
+async function loadUserConversation(id) {
+    const thread = threads.find(t => t.id === id);
+    if (!thread || !thread.otherRole) return;
+    try {
+        const response = await fetch(`${API_BASE}/messages/${thread.otherRole}/${thread.otherId}`, { headers: authHeaders() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load conversation");
+        thread.messages = (data.messages || []).map(m => ({
+            sender: m.sender?.role === "individual" ? "me" : "them",
+            text: m.content, time: formatMessageTime(m.createdAt)
+        }));
+        thread.unread = false;
+        renderInbox();
+    } catch (error) {
+        console.error("CONVERSATION LOAD ERROR:", error);
+        toast(error.message || "Unable to load conversation");
+    }
+}
 function renderThreads() {
     const q = (document.getElementById("threadSearch").value || "").trim().toLowerCase();
     const list = threads.filter(t => !q || t.org.toLowerCase().includes(q) || t.role.toLowerCase().includes(q));
-
-    document.getElementById("threadList").innerHTML = list.map(t => {
+    document.getElementById("threadList").innerHTML = list.length ? list.map(t => {
         const last = t.messages[t.messages.length - 1];
-        return `
-        <div class="thread-item ${t.id === activeThreadId ? "active" : ""}" onclick="selectThread('${t.id}')">
-            <div class="avatar">${escapeHTML(t.initials)}</div>
-            <div class="thread-preview">
-                <div class="thread-top">
-                    <strong>${escapeHTML(t.org)}</strong>
-                    <small>${escapeHTML(last ? last.time : "")}</small>
-                </div>
-                <div class="thread-snippet">${escapeHTML(last ? last.text : "")}</div>
-            </div>
-            ${t.unread ? '<span class="unread-pill"></span>' : ""}
-        </div>`;
-    }).join("");
+        return `<div class="thread-item ${t.id === activeThreadId ? "active" : ""}" onclick="selectThread('${escapeHTML(t.id)}')">
+            <div class="avatar">${escapeHTML(t.initials)}</div><div class="thread-preview">
+            <div class="thread-top"><strong>${escapeHTML(t.org)}</strong><small>${escapeHTML(last ? last.time : formatMessageTime(t.updatedAt))}</small></div>
+            <div class="thread-snippet">${escapeHTML(last ? last.text : (t.lastMessage || ""))}</div></div>
+            ${t.unread ? '<span class="unread-pill"></span>' : ""}</div>`;
+    }).join("") : `<p style="padding:14px;color:var(--muted);">${userMessagesApiReady ? "No conversations yet." : "No matching conversations."}</p>`;
 }
-
 function renderActiveChat() {
-    const thread = threads.find(t => t.id === activeThreadId) || threads[0];
-    if (!thread) return;
-
-    document.getElementById("chatHeader").innerHTML = `
-        <div class="chat-header-info">
-            <div class="avatar">${escapeHTML(thread.initials)}</div>
-            <div>
-                <strong style="display:block;font-size:14.5px;">${escapeHTML(thread.org)}</strong>
-                <span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)}</span>
-            </div>
-        </div>
-        <span class="tag secondary">Direct Thread</span>
-    `;
-
-    const box = document.getElementById("chatMessages");
-    box.innerHTML = thread.messages.map(m => `
-        <div class="bubble-row ${m.sender}">
-            <div class="bubble">${escapeHTML(m.text)}</div>
-            <span class="bubble-time">${escapeHTML(m.time)}</span>
-        </div>
-    `).join("");
+    const thread = threads.find(t => t.id === activeThreadId);
+    const header = document.getElementById("chatHeader"), box = document.getElementById("chatMessages");
+    if (!header || !box) return;
+    if (!thread) {
+        header.innerHTML = "<strong>Select a conversation</strong>";
+        box.innerHTML = '<p style="padding:16px;color:var(--muted);">Your messages will appear here.</p>';
+        return;
+    }
+    header.innerHTML = `<div class="chat-header-info"><div class="avatar">${escapeHTML(thread.initials)}</div><div><strong style="display:block;font-size:14.5px;">${escapeHTML(thread.org)}</strong><span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)}</span></div></div><span class="tag secondary">Direct Thread</span>`;
+    box.innerHTML = (thread.messages || []).map(m => `<div class="bubble-row ${m.sender}"><div class="bubble">${escapeHTML(m.text)}</div><span class="bubble-time">${escapeHTML(m.time)}</span></div>`).join("");
     box.scrollTop = box.scrollHeight;
 }
-
-function selectThread(id) {
+async function selectThread(id) {
     activeThreadId = id;
+    if (userMessagesApiReady) { await loadUserConversation(id); return; }
     threads = threads.map(t => t.id === id ? { ...t, unread: false } : t);
     saveLocal("creatup_threads", threads);
     renderInbox();
 }
-
-function sendChatMessage(text) {
-    const clean = text.trim();
+async function sendChatMessage(text) {
+    const clean = String(text || "").trim();
     if (!clean) return;
+    const thread = threads.find(t => t.id === activeThreadId);
+    if (!thread) return toast("Select a conversation first.");
+    if (userMessagesApiReady && thread.otherId && thread.otherRole) {
+        try {
+            const response = await fetch(`${API_BASE}/messages`, {
+                method: "POST", headers: authHeaders(),
+                body: JSON.stringify({ receiverId: thread.otherId, receiverRole: thread.otherRole, content: clean })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Message could not be sent");
+            thread.messages.push({ sender: "me", text: data.data.content, time: formatMessageTime(data.data.createdAt) });
+            thread.lastMessage = clean; thread.updatedAt = data.data.createdAt; renderInbox();
+        } catch (error) { toast(error.message || "Message could not be sent"); }
+        return;
+    }
     const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    threads = threads.map(t =>
-        t.id === activeThreadId
-            ? { ...t, unread: false, messages: [...t.messages, { sender: "me", text: clean, time: now }] }
-            : t
-    );
-    saveLocal("creatup_threads", threads);
-    renderInbox();
+    threads = threads.map(t => t.id === activeThreadId ? { ...t, unread: false, messages: [...t.messages, { sender: "me", text: clean, time: now }] } : t);
+    saveLocal("creatup_threads", threads); renderInbox();
 }
-
-function sendQuickReply(text) {
-    sendChatMessage(text);
-}
-
+function sendQuickReply(text) { sendChatMessage(text); }
 document.getElementById("chatForm").addEventListener("submit", function(e) {
-    e.preventDefault();
-    const input = document.getElementById("chatInput");
-    sendChatMessage(input.value);
-    input.value = "";
+    e.preventDefault(); const input = document.getElementById("chatInput"); sendChatMessage(input.value); input.value = "";
 });
-
-function renderInbox() {
-    updateMessageBadge();
-    renderThreads();
-    renderActiveChat();
-}
+function renderInbox() { updateMessageBadge(); renderThreads(); renderActiveChat(); }
 
 /* SCHEDULE */
 function setScheduleFilter(filter) {
@@ -4014,6 +4080,7 @@ renderInbox();
 renderSchedule();
 loadProfile();
 loadOpportunities();
+loadUserConversations();
 </script>
 
 </body>

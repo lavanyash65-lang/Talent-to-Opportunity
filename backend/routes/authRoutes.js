@@ -12,6 +12,7 @@ const {
 const User = require("../models/User");
 const Organization = require("../models/Organization");
 const Opportunity = require("../models/Opportunity");
+const Application = require("../models/Application");
 const authMiddleware = require("../middleware/authMiddleware");
 
 const isValidEmail = (email) => {
@@ -454,11 +455,20 @@ router.post("/activity/apply", authMiddleware, async (req, res) => {
             });
         }
 
+        const application = await Application.create({
+            opportunity: opportunity._id,
+            individual: user._id,
+            organization: opportunity.organization,
+            status: "Applied"
+        });
+
         user.appliedOpportunities.push(opportunityId);
         await user.save();
+        await Opportunity.findByIdAndUpdate(opportunityId, { $inc: { applicants: 1 } });
 
-        return res.json({
-            message: "Application submitted successfully"
+        return res.status(201).json({
+            message: "Application submitted successfully",
+            applicationId: application._id
         });
 
     } catch (error) {

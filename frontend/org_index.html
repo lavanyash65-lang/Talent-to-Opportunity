@@ -202,7 +202,7 @@ th{background:#f7f3ff;color:#5b4778}
 <button class="btn" onclick="navigate('post')">＋ Post an Opportunity</button>
 </div>
 <div class="stats">
-<div class="stat"><div class="stat-icon">♙</div><small>Total Applicants</small><strong id="totalApplicants">132</strong><br><span class="green">↑ +17%</span></div>
+<div class="stat" role="button" tabindex="0" onclick="navigate('applications')" onkeydown="if(event.key==='Enter')navigate('applications')" style="cursor:pointer;"><div class="stat-icon">♙</div><small>Total Applicants · View</small><strong id="totalApplicants">0</strong><br><span class="green">Open application records</span></div>
 <div class="stat"><div class="stat-icon">▣</div><small>Active Opportunities</small><strong id="activeCount">0</strong></div>
 <div class="stat"><div class="stat-icon">♙</div><small>Shortlisted</small><strong id="shortCount">26</strong></div>
 <div class="stat"><div class="stat-icon">✓</div><small>Hired</small><strong id="hiredCount">5</strong></div>
@@ -291,7 +291,7 @@ th{background:#f7f3ff;color:#5b4778}
 <h2>Messages</h2>
 <p style="font-size:12.5px;color:var(--muted);margin-top:3px;">Chat directly with applicants and shortlisted creative talent.</p>
 </div>
-<button class="btn outline" type="button" onclick="navigate('talent')">+ Message Talent</button>
+<button class="btn outline" type="button" onclick="startNewOrgConversation()">+ New Message</button>
 </div>
 <div class="inbox-layout">
 <div class="inbox-sidebar">
@@ -360,7 +360,7 @@ th{background:#f7f3ff;color:#5b4778}
 <span class="kpi-trend" id="kpiHireSub">0 successful hires</span>
 </div>
 <div class="kpi-card">
-<small>Active Engagement</small>
+<small>Active Opportunities</small>
 <strong id="analyticsEngagement">0%</strong>
 <span class="kpi-trend purple" id="kpiOppSub">0 active opportunities</span>
 </div>
@@ -516,14 +516,17 @@ let talents = [
 {id:3,name:"Srishti N",category:"Music",skills:"Music Production",rating:4.9,initials:"SN"},
 {id:4,name:"Rohan K",category:"Videography",skills:"Video Editing, Camera",rating:4.6,initials:"RK"},
 {id:5,name:"Megha S",category:"Graphic Design",skills:"Illustration, Design",rating:4.8,initials:"MS"},
-{id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"}
+{id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"},
+{id:7,name:"Ananya M",category:"Photography",skills:"Portraits, Lightroom, Product Shoots",rating:4.9,initials:"AM"},
+{id:8,name:"Kiran D",category:"Videography",skills:"Cinematography, Premiere Pro",rating:4.7,initials:"KD"},
+{id:9,name:"Nisha P",category:"Marketing",skills:"Social Media, Campaign Strategy",rating:4.8,initials:"NP"},
+{id:10,name:"Arjun V",category:"Advertising",skills:"Copywriting, Creative Direction",rating:4.6,initials:"AV"},
+{id:11,name:"Diya S",category:"Entertainment",skills:"Event Hosting, Performance",rating:4.7,initials:"DS"},
+{id:12,name:"Rithvik B",category:"Graphic Design",skills:"UI Design, Illustrator, Branding",rating:4.9,initials:"RB"}
 ];
 
-let applications = [
-{id:1,name:"Rohan K",role:"Event Coverage",portfolio:"Video Portfolio",status:"Shortlisted"},
-{id:2,name:"Megha S",role:"Brand Campaign",portfolio:"Design Portfolio",status:"Under Review"},
-{id:3,name:"Adarsh P",role:"Short Film",portfolio:"Music Portfolio",status:"Applied"}
-];
+let applications = [];
+let applicationsLoaded = false;
 
 let opportunities = [];
 
@@ -685,36 +688,66 @@ notify(t.name+" shortlisted!");
 }
 
 function renderApplications(){
-document.getElementById("applicationsTable").innerHTML=applications.map(a=>`
-<tr>
-<td><b>${a.name}</b></td>
-<td>${a.role}</td>
-<td>${a.portfolio}</td>
-<td><span class="status ${a.status.replace(" ","-")}">${a.status}</span></td>
+const rows=applications.map(a=>`<tr>
+<td><b>${escapeHTML(a.name)}</b></td>
+<td>${escapeHTML(a.role)}</td>
+<td>${escapeHTML(a.portfolio||"Not provided")}</td>
+<td><span class="status ${String(a.status).replace(/\\s+/g,"-")}">${escapeHTML(a.status)}</span></td>
 <td>
-<button class="small-btn" onclick="changeStatus(${a.id},'Shortlisted')">Shortlist</button>
-<button class="small-btn" onclick="changeStatus(${a.id},'Hired')">Hire</button>
-<button class="small-btn" onclick="changeStatus(${a.id},'Rejected')">Reject</button>
-</td>
-</tr>`).join("");
-
-document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`
-<tr><td>${a.name}</td><td>${a.role}</td><td>${a.status}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("");
-
+<button class="small-btn" onclick="changeStatus('${a.id}','Shortlisted')">Shortlist</button>
+<button class="small-btn" onclick="changeStatus('${a.id}','Hired')">Hire</button>
+<button class="small-btn" onclick="changeStatus('${a.id}','Rejected')">Reject</button>
+</td></tr>`).join("");
+document.getElementById("applicationsTable").innerHTML=rows||'<tr><td colspan="5">No applications received yet.</td></tr>';
+document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`<tr><td>${escapeHTML(a.name)}</td><td>${escapeHTML(a.role)}</td><td>${escapeHTML(a.status)}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("")||'<tr><td colspan="4">No recent applications.</td></tr>';
 document.getElementById("appBadge").textContent=applications.length;
-document.getElementById("totalApplicants").textContent=132+applications.length;
-document.getElementById("analyticsApplicants").textContent=132+applications.length;
-document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length+26;
-document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length+5;
+document.getElementById("totalApplicants").textContent=applications.length;
+document.getElementById("analyticsApplicants").textContent=applications.length;
+document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length;
+document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length;
 renderAnalytics();
 }
 
-function changeStatus(id,status){
-const a=applications.find(a=>a.id===id);
-if(a){
-a.status=status;
+async function loadApplications(){
+try{
+const response=await fetch(`${API_URL}/applications`,{headers:authHeaders()});
+const data=await response.json();
+if(!response.ok)throw new Error(data.message||"Unable to load applications");
+applications=(data.applications||[]).map(item=>({
+id:item._id,
+name:item.individual?.fullName||"Individual",
+role:item.opportunity?.title||"Opportunity",
+category:item.opportunity?.category||"",
+portfolio:item.individual?.professionalTitle||item.individual?.category||"Portfolio",
+status:item.status||"Applied",
+createdAt:item.createdAt
+}));
+applicationsLoaded=true;
 renderApplications();
-notify(a.name+" marked "+status);
+}catch(error){
+console.error("APPLICATION LOAD ERROR:",error);
+applicationsLoaded=false;
+applications=[];
+renderApplications();
+notify(error.message||"Unable to load applications");
+}
+}
+
+async function changeStatus(id,status){
+const application=applications.find(item=>String(item.id)===String(id));
+if(!application)return;
+try{
+const response=await fetch(`${API_URL}/applications/${encodeURIComponent(id)}/status`,{
+method:"PATCH",headers:authHeaders(),body:JSON.stringify({status})
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.message||"Unable to update application");
+application.status=status;
+renderApplications();
+notify(application.name+" marked "+status);
+}catch(error){
+console.error("APPLICATION STATUS ERROR:",error);
+notify(error.message||"Unable to update status");
 }
 }
 
@@ -969,6 +1002,7 @@ document.querySelector(".hero h1").textContent=
 }
 
 await loadOpportunities();
+await loadOrgConversations();
 
 }catch(error){
 console.error("SESSION ERROR:",error);
@@ -978,223 +1012,182 @@ document.body.style.visibility="visible";
 }
 }
 
-/* INTERACTIVE MESSAGES */
-function updateOrgMsgBadge(){
-const unread=orgThreads.filter(t=>t.unread).length;
-const badge=document.getElementById("msgBadge");
-if(!badge)return;
-badge.textContent=unread;
-badge.style.display=(unread>0&&orgSettings.msgBadge)?"inline-block":"none";
+/* INTERACTIVE MESSAGES - DATABASE BACKED */
+let orgMessagesApiReady = false;
+async function startNewOrgConversation() {
+    const email = prompt("Enter the registered individual email address:");
+    if (!email || !email.trim()) return;
+    const content = prompt("Write your first message:");
+    if (!content || !content.trim()) return;
+    try {
+        const response = await fetch(`${API_URL}/messages`, {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ receiverEmail: email.trim(), content: content.trim() })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Could not start conversation");
+        const otherId = String(data.data.receiver.id);
+        await loadOrgConversations();
+        activeOrgThreadId = otherId;
+        await loadOrgConversation(otherId);
+        notify("Message sent successfully!");
+    } catch (error) { notify(error.message || "Could not start conversation"); }
 }
-
-function renderThreads(){
-const q=(document.getElementById("threadSearch")?.value||"").trim().toLowerCase();
-const list=orgThreads.filter(t=>!q||t.name.toLowerCase().includes(q)||t.role.toLowerCase().includes(q));
-const container=document.getElementById("threadList");
-if(!container)return;
-
-container.innerHTML=list.length?list.map(t=>{
-const last=t.messages[t.messages.length-1];
-return `<div class="thread-item ${t.id===activeOrgThreadId?"active":""}" onclick="selectOrgThread('${escapeHTML(t.id)}')">
-<div class="thread-avatar">${escapeHTML(t.initials)}</div>
-<div class="thread-preview">
-<div class="thread-top">
-<strong>${escapeHTML(t.name)}</strong>
-<small>${escapeHTML(last?last.time:"")}</small>
-</div>
-<div class="thread-role">${escapeHTML(t.role)}</div>
-<div class="thread-snippet">${escapeHTML(last?last.text:"No messages yet")}</div>
-</div>
-${t.unread?'<span class="unread-dot"></span>':""}
-</div>`;
-}).join(""):`<p style="padding:14px;font-size:12.5px;color:var(--muted);">No matching conversations.</p>`;
+function updateOrgMsgBadge() {
+    const unread = orgThreads.filter(t => t.unread).length;
+    const badge = document.getElementById("msgBadge");
+    if (!badge) return;
+    badge.textContent = unread;
+    badge.style.display = unread && orgSettings.msgBadge ? "inline-block" : "none";
 }
-
-function renderActiveOrgChat(){
-const thread=orgThreads.find(t=>t.id===activeOrgThreadId)||orgThreads[0];
-const header=document.getElementById("chatHeader");
-const box=document.getElementById("chatMessages");
-if(!thread||!header||!box)return;
-
-header.innerHTML=`<div class="chat-header-left">
-<div class="thread-avatar">${escapeHTML(thread.initials)}</div>
-<div>
-<strong style="display:block;font-size:14.5px;">${escapeHTML(thread.name)}</strong>
-<span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)} · Reply target: ${escapeHTML(orgSettings.replyWindow)}</span>
-</div>
-</div>
-<div class="chat-header-actions">
-<button class="small-btn" type="button" onclick="shortlistByName('${escapeHTML(thread.name)}')">Shortlist Candidate</button>
-<button class="small-btn" type="button" onclick="navigate('applications')">View Applications</button>
-</div>`;
-
-box.innerHTML=thread.messages.map(m=>`<div class="bubble-row ${m.sender}">
-<div class="bubble">${escapeHTML(m.text)}</div>
-<span class="bubble-time">${escapeHTML(m.time)}</span>
-</div>`).join("");
-box.scrollTop=box.scrollHeight;
+function orgMessageTime(value) {
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
-
-function selectOrgThread(id){
-activeOrgThreadId=id;
-orgThreads=orgThreads.map(t=>t.id===id?{...t,unread:false}:t);
-saveLocal("creatup_org_threads",orgThreads);
-renderInbox();
+async function loadOrgConversations() {
+    try {
+        const response = await fetch(`${API_URL}/messages/conversations`, { headers: authHeaders() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load conversations");
+        orgMessagesApiReady = true;
+        orgThreads = (data.conversations || []).map(c => ({
+            id: c.otherId, otherId: c.otherId, otherRole: c.otherRole,
+            name: c.name || "Creative Professional", initials: getInitials(c.name || "Creative Professional"),
+            role: "Creative Professional", unread: Number(c.unreadCount) > 0,
+            lastMessage: c.lastMessage || "", updatedAt: c.updatedAt, messages: []
+        }));
+        if (!orgThreads.some(t => t.id === activeOrgThreadId)) activeOrgThreadId = orgThreads[0]?.id || "";
+        renderInbox();
+        if (activeOrgThreadId) await loadOrgConversation(activeOrgThreadId);
+    } catch (error) {
+        console.error("MESSAGE LOAD ERROR:", error);
+        orgMessagesApiReady = false;
+        renderInbox();
+    }
 }
-
-function sendOrgMessage(text){
-const clean=String(text||"").trim();
-if(!clean)return;
-const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-orgThreads=orgThreads.map(t=>t.id===activeOrgThreadId?{...t,unread:false,messages:[...t.messages,{sender:"org",text:clean,time:now}]}:t);
-saveLocal("creatup_org_threads",orgThreads);
-renderInbox();
+async function loadOrgConversation(id) {
+    const thread = orgThreads.find(t => t.id === id);
+    if (!thread || !thread.otherRole) return;
+    try {
+        const response = await fetch(`${API_URL}/messages/${thread.otherRole}/${thread.otherId}`, { headers: authHeaders() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Unable to load conversation");
+        thread.messages = (data.messages || []).map(m => ({
+            sender: m.sender?.role === "organization" ? "org" : "talent",
+            text: m.content, time: orgMessageTime(m.createdAt)
+        }));
+        thread.unread = false; renderInbox();
+    } catch (error) { console.error("CONVERSATION LOAD ERROR:", error); notify(error.message || "Unable to load conversation"); }
 }
-
-function sendQuickReply(text){
-sendOrgMessage(text);
+function renderThreads() {
+    const q = (document.getElementById("threadSearch")?.value || "").trim().toLowerCase();
+    const list = orgThreads.filter(t => !q || t.name.toLowerCase().includes(q) || t.role.toLowerCase().includes(q));
+    const container = document.getElementById("threadList");
+    if (!container) return;
+    container.innerHTML = list.length ? list.map(t => {
+        const last = t.messages[t.messages.length - 1];
+        return `<div class="thread-item ${t.id === activeOrgThreadId ? "active" : ""}" onclick="selectOrgThread('${escapeHTML(t.id)}')">
+        <div class="thread-avatar">${escapeHTML(t.initials)}</div><div class="thread-preview">
+        <div class="thread-top"><strong>${escapeHTML(t.name)}</strong><small>${escapeHTML(last ? last.time : orgMessageTime(t.updatedAt))}</small></div>
+        <div class="thread-role">${escapeHTML(t.role)}</div><div class="thread-snippet">${escapeHTML(last ? last.text : (t.lastMessage || "No messages yet"))}</div></div>
+        ${t.unread ? '<span class="unread-dot"></span>' : ""}</div>`;
+    }).join("") : '<p style="padding:14px;font-size:12.5px;color:var(--muted);">No conversations yet.</p>';
 }
-
-function openChatWithTalent(talent){
-let existing=orgThreads.find(t=>t.name.toLowerCase()===talent.name.toLowerCase());
-if(!existing){
-existing={
-id:"ot_"+Date.now(),
-name:talent.name,
-initials:talent.initials||getInitials(talent.name),
-role:`${talent.category} · ${talent.skills}`,
-unread:false,
-messages:[{sender:"org",text:`Hi ${talent.name}, we noticed your ${talent.category} profile and would love to connect.`,time:"Just now"}]
+function renderActiveOrgChat() {
+    const thread = orgThreads.find(t => t.id === activeOrgThreadId);
+    const header = document.getElementById("chatHeader"), box = document.getElementById("chatMessages");
+    if (!header || !box) return;
+    if (!thread) { header.innerHTML = "<strong>Select a conversation</strong>"; box.innerHTML = '<p style="padding:16px;color:var(--muted);">Messages will appear here.</p>'; return; }
+    header.innerHTML = `<div class="chat-header-left"><div class="thread-avatar">${escapeHTML(thread.initials)}</div><div><strong style="display:block;font-size:14.5px;">${escapeHTML(thread.name)}</strong><span style="font-size:12px;color:var(--muted);">${escapeHTML(thread.role)}</span></div></div><span class="tag">Direct Thread</span>`;
+    box.innerHTML = (thread.messages || []).map(m => `<div class="bubble-row ${m.sender}"><div class="bubble">${escapeHTML(m.text)}</div><span class="bubble-time">${escapeHTML(m.time)}</span></div>`).join("");
+    box.scrollTop = box.scrollHeight;
+}
+async function selectOrgThread(id) {
+    activeOrgThreadId = id;
+    if (orgMessagesApiReady) { await loadOrgConversation(id); return; }
+    orgThreads = orgThreads.map(t => t.id === id ? { ...t, unread: false } : t);
+    saveLocal("creatup_org_threads", orgThreads); renderInbox();
+}
+async function sendOrgMessage(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    const thread = orgThreads.find(t => t.id === activeOrgThreadId);
+    if (!thread) return notify("Select a conversation first.");
+    if (orgMessagesApiReady && thread.otherId && thread.otherRole) {
+        try {
+            const response = await fetch(`${API_URL}/messages`, {
+                method: "POST", headers: authHeaders(),
+                body: JSON.stringify({ receiverId: thread.otherId, receiverRole: thread.otherRole, content: clean })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Message could not be sent");
+            thread.messages.push({ sender: "org", text: data.data.content, time: orgMessageTime(data.data.createdAt) });
+            thread.lastMessage = clean; thread.updatedAt = data.data.createdAt; renderInbox();
+        } catch (error) { notify(error.message || "Message could not be sent"); }
+        return;
+    }
+    notify("This sample profile has no registered account. Messages can be sent to registered users only.");
+}
+function sendQuickReply(text) { sendOrgMessage(text); }
+function openChatWithTalent(talent) {
+    const existing = orgThreads.find(t => t.name.toLowerCase() === talent.name.toLowerCase());
+    if (!existing) return notify("This sample talent has no registered account yet.");
+    activeOrgThreadId = existing.id; navigate("messages");
+}
+function shortlistByName(name) {
+    const talent = talents.find(item => item.name === name);
+    if (talent) shortlistTalent(talent.id);
+    else if (!applications.some(a => a.name === name)) {
+        applications.push({ id: Date.now(), name, role: "Direct Outreach", portfolio: "Portfolio", status: "Shortlisted" });
+        renderApplications(); notify(name + " shortlisted!");
+    } else notify(name + " is already in Applications!");
+}
+document.getElementById("chatForm").onsubmit = function(e) {
+    e.preventDefault(); const input = document.getElementById("chatInput"); sendOrgMessage(input.value); input.value = "";
 };
-orgThreads.unshift(existing);
-saveLocal("creatup_org_threads",orgThreads);
-}
-activeOrgThreadId=existing.id;
-navigate("messages");
-}
-
-function shortlistByName(name){
-const t=talents.find(item=>item.name===name);
-if(t){
-shortlistTalent(t.id);
-}else if(!applications.some(a=>a.name===name)){
-applications.push({id:Date.now(),name,role:"Direct Outreach",portfolio:"Portfolio",status:"Shortlisted"});
-renderApplications();
-notify(name+" shortlisted!");
-}else{
-notify(name+" is already in Applications!");
-}
-}
-
-document.getElementById("chatForm").onsubmit=function(e){
-e.preventDefault();
-const input=document.getElementById("chatInput");
-sendOrgMessage(input.value);
-input.value="";
-};
-
-function renderInbox(){
-updateOrgMsgBadge();
-renderThreads();
-renderActiveOrgChat();
-}
+function renderInbox() { updateOrgMsgBadge(); renderThreads(); renderActiveOrgChat(); }
 
 /* INTERACTIVE ANALYTICS */
 function renderAnalytics(){
 const rangeEl=document.getElementById("analyticsRange");
 const catEl=document.getElementById("analyticsCategory");
 if(!rangeEl||!catEl)return;
-
-const range=rangeEl.value;
-const cat=catEl.value;
-const scale=range==="7d"?0.35:range==="90d"?1.8:range==="all"?2.4:1;
-const catFactor=cat?0.42:1;
-
-const baseApps=Math.round((132*scale*catFactor)+applications.length);
-const shortLocal=applications.filter(a=>a.status==="Shortlisted").length;
-const hiredLocal=applications.filter(a=>a.status==="Hired").length;
-const reviewLocal=applications.filter(a=>a.status==="Under Review").length;
-const rejectedLocal=applications.filter(a=>a.status==="Rejected").length;
-
-const totalShort=Math.round(26*scale*catFactor)+shortLocal;
-const totalHired=Math.round(5*scale*catFactor)+hiredLocal;
-const totalReview=Math.round(44*scale*catFactor)+reviewLocal;
-const totalRejected=Math.round(14*scale*catFactor)+rejectedLocal;
-const totalApplied=Math.max(baseApps,totalShort+totalHired+totalReview+totalRejected);
-
-const shortRate=totalApplied?Math.round((totalShort/totalApplied)*100):0;
-const hireRate=totalApplied?Math.round((totalHired/totalApplied)*100):0;
-
-const filteredOpps=cat?opportunities.filter(o=>o.category===cat):opportunities;
-const activeOpps=filteredOpps.filter(o=>o.status==="Active").length;
-const engagementPct=Math.min(96,58+(activeOpps*7)+(applications.length*2));
-
-document.getElementById("analyticsApplicants").textContent=totalApplied;
-document.getElementById("analyticsShortRate").textContent=shortRate+"%";
-document.getElementById("kpiShortSub").textContent=`${totalShort} shortlisted candidates`;
-document.getElementById("analyticsHireRate").textContent=hireRate+"%";
-document.getElementById("kpiHireSub").textContent=`${totalHired} successful hires`;
-document.getElementById("analyticsEngagement").textContent=engagementPct+"%";
-document.getElementById("kpiOppSub").textContent=`${activeOpps} active opportunities`;
-
+const category=catEl.value;
+const days=rangeEl.value==="7d"?7:rangeEl.value==="30d"?30:rangeEl.value==="90d"?90:0;
+const cutoff=days?Date.now()-days*24*60*60*1000:0;
+const filtered=applications.filter(a=>
+(!category||a.category===category||a.roleCategory===category)&&
+(!cutoff||(a.createdAt&&new Date(a.createdAt).getTime()>=cutoff))
+);
+const total=filtered.length;
+const shortlisted=filtered.filter(a=>a.status==="Shortlisted").length;
+const hired=filtered.filter(a=>a.status==="Hired").length;
+const review=filtered.filter(a=>a.status==="Under Review"||a.status==="Applied").length;
+const rejected=filtered.filter(a=>a.status==="Rejected").length;
+const activeOpps=opportunities.filter(o=>!category||o.category===category).filter(o=>o.status==="Active").length;
+const rate=(n)=>total?Math.round(n/total*100):0;
+document.getElementById("analyticsApplicants").textContent=total;
+document.getElementById("analyticsShortRate").textContent=rate(shortlisted)+"%";
+document.getElementById("kpiShortSub").textContent=shortlisted+" shortlisted candidates";
+document.getElementById("analyticsHireRate").textContent=rate(hired)+"%";
+document.getElementById("kpiHireSub").textContent=hired+" successful hires";
+document.getElementById("analyticsEngagement").textContent=activeOpps;
+document.getElementById("kpiOppSub").textContent=activeOpps+" active opportunities";
 const stages=[
-{label:"Total Applications Received",count:totalApplied,pct:100,cls:""},
-{label:"Under Review",count:totalReview,pct:Math.min(100,Math.round((totalReview/Math.max(1,totalApplied))*100)),cls:"amber"},
-{label:"Shortlisted Candidates",count:totalShort,pct:Math.min(100,shortRate*2),cls:"green"},
-{label:"Successful Hires",count:totalHired,pct:Math.min(100,Math.max(8,hireRate*3)),cls:"blue"},
-{label:"Declined / Closed",count:totalRejected,pct:Math.min(100,Math.round((totalRejected/Math.max(1,totalApplied))*100)),cls:"rose"}
+{label:"Total Applications Received",count:total,pct:100,cls:""},
+{label:"Under Review",count:review,pct:rate(review),cls:"amber"},
+{label:"Shortlisted Candidates",count:shortlisted,pct:rate(shortlisted),cls:"green"},
+{label:"Successful Hires",count:hired,pct:rate(hired),cls:"blue"},
+{label:"Declined / Closed",count:rejected,pct:rate(rejected),cls:"rose"}
 ];
-
-document.getElementById("pipelineFunnel").innerHTML=stages.map(s=>`
-<div class="funnel-row" onclick="navigate('applications')">
-<div class="funnel-meta">
-<strong>${escapeHTML(s.label)}</strong>
-<span>${s.count} candidates (${s.pct}%)</span>
-</div>
-<div class="bar ${s.cls}"><div style="width:${s.pct}%"></div></div>
-</div>`).join("");
-
-const baseCategories=[
-{name:"Photography",weight:34},
-{name:"Graphic Design",weight:28},
-{name:"Videography",weight:21},
-{name:"Music",weight:12},
-{name:"Marketing",weight:10}
-];
-
-const catCounts=baseCategories.map(item=>{
-const oppBoost=opportunities.filter(o=>o.category===item.name).length*8;
-const val=Math.round((item.weight+oppBoost)*scale);
-return {name:item.name,val};
-}).filter(c=>!cat||c.name===cat);
-
-const maxCat=Math.max(1,...catCounts.map(c=>c.val));
-document.getElementById("categoryBreakdown").innerHTML=catCounts.map(c=>{
-const pct=Math.round((c.val/maxCat)*100);
-return `<div>
-<div class="cat-item-head"><strong>${escapeHTML(c.name)}</strong><span style="color:var(--muted);">${c.val} applicants</span></div>
-<div class="bar"><div style="width:${pct}%"></div></div>
-</div>`;
-}).join("");
-
-const perfList=document.getElementById("oppPerformanceList");
-if(!filteredOpps.length){
-perfList.innerHTML=`<p style="font-size:13px;color:var(--muted);">No published opportunities match this filter yet. Post an opportunity to track live engagement.</p>`;
-}else{
-perfList.innerHTML=filteredOpps.slice(0,5).map(o=>{
-const apps=o.applicants||0;
-return `<div class="opp-perf-row">
-<div>
-<strong>${escapeHTML(o.title)}</strong>
-<div style="font-size:12px;color:var(--muted);">${escapeHTML(o.category)} · ${escapeHTML(o.workType||"Role")}</div>
-</div>
-<div style="display:flex;align-items:center;gap:12px;">
-<span style="font-size:12.5px;color:var(--muted);">${apps} applicants</span>
-<span class="status">${escapeHTML(o.status)}</span>
-</div>
-</div>`;
-}).join("");
-}
+document.getElementById("pipelineFunnel").innerHTML=stages.map(stage=>`<div class="funnel-row" onclick="navigate('applications')"><div class="funnel-meta"><strong>${escapeHTML(stage.label)}</strong><span>${stage.count} applications (${stage.pct}%)</span></div><div class="bar ${stage.cls}"><div style="width:${stage.pct}%"></div></div></div>`).join("");
+const categoryCounts={};
+filtered.forEach(app=>{const key=app.category||app.roleCategory||"Other";categoryCounts[key]=(categoryCounts[key]||0)+1;});
+const entries=Object.entries(categoryCounts);
+const maxValue=Math.max(1,...entries.map(([,value])=>value));
+document.getElementById("categoryBreakdown").innerHTML=entries.map(([name,value])=>`<div><div class="cat-item-head"><strong>${escapeHTML(name)}</strong><span style="color:var(--muted);">${value} applications</span></div><div class="bar"><div style="width:${Math.round(value/maxValue*100)}%"></div></div></div>`).join("")||'<p style="color:var(--muted);font-size:13px;">No application category data available yet.</p>';
+const matchingOpps=opportunities.filter(o=>!category||o.category===category);
+document.getElementById("oppPerformanceList").innerHTML=matchingOpps.length?matchingOpps.map(o=>`<div class="opp-perf-row"><div><strong>${escapeHTML(o.title)}</strong><div style="font-size:12px;color:var(--muted);">${escapeHTML(o.category)} · ${escapeHTML(o.workType||"Role")}</div></div><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:12.5px;color:var(--muted);">${Number(o.applicants)||0} applicants</span><span class="status">${escapeHTML(o.status)}</span></div></div>`).join(""):'<p style="font-size:13px;color:var(--muted);">No published opportunities match this filter yet.</p>';
 }
 
 function exportAnalyticsSummary(){
@@ -1289,6 +1282,7 @@ renderApplications();
 renderAnalytics();
 document.getElementById("recommendedTalent").innerHTML=talents.slice(0,3).map(talentCard).join("");
 verifyOrganizationSession();
+loadApplications();
 </script>
 </body>
 </html>
