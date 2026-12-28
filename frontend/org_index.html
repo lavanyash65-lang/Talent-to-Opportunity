@@ -360,7 +360,7 @@ th{background:#f7f3ff;color:#5b4778}
 <span class="kpi-trend" id="kpiHireSub">0 successful hires</span>
 </div>
 <div class="kpi-card">
-<small>Active Engagement</small>
+<small>Active Opportunities</small>
 <strong id="analyticsEngagement">0%</strong>
 <span class="kpi-trend purple" id="kpiOppSub">0 active opportunities</span>
 </div>
@@ -1134,7 +1134,12 @@ const rangeEl=document.getElementById("analyticsRange");
 const catEl=document.getElementById("analyticsCategory");
 if(!rangeEl||!catEl)return;
 const category=catEl.value;
-const filtered=applications.filter(a=>!category||a.category===category||a.roleCategory===category);
+const days=rangeEl.value==="7d"?7:rangeEl.value==="30d"?30:rangeEl.value==="90d"?90:0;
+const cutoff=days?Date.now()-days*24*60*60*1000:0;
+const filtered=applications.filter(a=>
+(!category||a.category===category||a.roleCategory===category)&&
+(!cutoff||(a.createdAt&&new Date(a.createdAt).getTime()>=cutoff))
+);
 const total=filtered.length;
 const shortlisted=filtered.filter(a=>a.status==="Shortlisted").length;
 const hired=filtered.filter(a=>a.status==="Hired").length;
