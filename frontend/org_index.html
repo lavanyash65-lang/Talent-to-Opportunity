@@ -291,7 +291,7 @@ th{background:#f7f3ff;color:#5b4778}
 <h2>Messages</h2>
 <p style="font-size:12.5px;color:var(--muted);margin-top:3px;">Chat directly with applicants and shortlisted creative talent.</p>
 </div>
-<button class="btn outline" type="button" onclick="navigate('talent')">+ Message Talent</button>
+<button class="btn outline" type="button" onclick="startNewOrgConversation()">+ New Message</button>
 </div>
 <div class="inbox-layout">
 <div class="inbox-sidebar">
@@ -1014,6 +1014,25 @@ document.body.style.visibility="visible";
 
 /* INTERACTIVE MESSAGES - DATABASE BACKED */
 let orgMessagesApiReady = false;
+async function startNewOrgConversation() {
+    const email = prompt("Enter the registered individual email address:");
+    if (!email || !email.trim()) return;
+    const content = prompt("Write your first message:");
+    if (!content || !content.trim()) return;
+    try {
+        const response = await fetch(`${API_URL}/messages`, {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ receiverEmail: email.trim(), content: content.trim() })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Could not start conversation");
+        const otherId = String(data.data.receiver.id);
+        await loadOrgConversations();
+        activeOrgThreadId = otherId;
+        await loadOrgConversation(otherId);
+        notify("Message sent successfully!");
+    } catch (error) { notify(error.message || "Could not start conversation"); }
+}
 function updateOrgMsgBadge() {
     const unread = orgThreads.filter(t => t.unread).length;
     const badge = document.getElementById("msgBadge");
