@@ -202,7 +202,7 @@ th{background:#f7f3ff;color:#5b4778}
 <button class="btn" onclick="navigate('post')">＋ Post an Opportunity</button>
 </div>
 <div class="stats">
-<div class="stat"><div class="stat-icon">♙</div><small>Total Applicants</small><strong id="totalApplicants">132</strong><br><span class="green">↑ +17%</span></div>
+<div class="stat" role="button" tabindex="0" onclick="navigate('applications')" onkeydown="if(event.key==='Enter')navigate('applications')" style="cursor:pointer;"><div class="stat-icon">♙</div><small>Total Applicants · View</small><strong id="totalApplicants">0</strong><br><span class="green">Open application records</span></div>
 <div class="stat"><div class="stat-icon">▣</div><small>Active Opportunities</small><strong id="activeCount">0</strong></div>
 <div class="stat"><div class="stat-icon">♙</div><small>Shortlisted</small><strong id="shortCount">26</strong></div>
 <div class="stat"><div class="stat-icon">✓</div><small>Hired</small><strong id="hiredCount">5</strong></div>
