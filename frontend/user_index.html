@@ -2954,8 +2954,10 @@ function loadLocal(key, fallback) {
 function saveLocal(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-        // Ignore storage quota errors for large media previews
+        return true;
+    } catch (error) {
+        console.error("LOCAL STORAGE SAVE ERROR:", error);
+        return false;
     }
 }
 
@@ -3522,7 +3524,11 @@ document.getElementById("uploadForm").addEventListener("submit", function(e) {
             mediaUrl,
             mediaType
         });
-        saveLocal("creatup_portfolio", portfolio);
+        if (!saveLocal("creatup_portfolio", portfolio)) {
+            portfolio.shift();
+            toast("This file is too large for browser storage. Please choose a smaller image or video (under 2 MB).");
+            return;
+        }
         renderPortfolio();
         pushActivity(`Uploaded "${title}" to portfolio`, "spark");
         this.reset();
@@ -3531,6 +3537,14 @@ document.getElementById("uploadForm").addEventListener("submit", function(e) {
     };
 
     if (file) {
+        if (file.size > 2 * 1024 * 1024) {
+            toast("Please choose an image or video smaller than 2 MB so it can be saved in this browser.");
+            return;
+        }
+        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+            toast("Please select an image or video file.");
+            return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
             const mediaType = file.type.startsWith("video/") ? "video" : "image";
