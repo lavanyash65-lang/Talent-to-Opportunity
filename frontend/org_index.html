@@ -747,14 +747,30 @@ document.getElementById("hiredCount").textContent=applications.filter(a=>a.statu
 renderAnalytics();
 }
 
-function changeStatus(id,status){
-const a=applications.find(a=>a.id===id);
-if(a){
+async function changeStatus(id,status){
+const a=applications.find(item=>String(item.id)===String(id));
+if(!a)return;
+if(a.databaseRecord){
+try{
+const response=await fetch(API_URL+"/applications/"+id+"/status",{method:"PATCH",headers:authHeaders(),body:JSON.stringify({status})});
+const result=await response.json();
+if(!response.ok)throw new Error(result.message||"Status update failed");
 a.status=status;
-saveLocal("creatup_org_applications",applications);
+}catch(error){notify(error.message||'Unable to update application');return;}
+}else{a.status=status;saveLocal('creatup_org_applications',applications);}
 renderApplications();
 notify(a.name+" marked "+status);
 }
+
+async function loadApplications(){
+try{
+const response=await fetch(API_URL+"/applications",{method:"GET",headers:authHeaders()});
+const result=await response.json();
+if(!response.ok)throw new Error(result.message||"Unable to load applications");
+const records=(result.applications||[]).map(item=>({id:String(item._id),name:item.individual?.fullName||'Creative Professional',role:item.opportunity?.title||'Opportunity',portfolio:item.individual?.professionalTitle||item.individual?.category||'Portfolio',category:item.opportunity?.category||'',status:item.status||'Applied',databaseRecord:true}));
+applications=records.length?records:loadLocal('creatup_org_applications',defaultApplications);
+renderApplications();
+}catch(error){console.error('LOAD APPLICATIONS ERROR:',error);applications=loadLocal('creatup_org_applications',defaultApplications);renderApplications();notify(error.message||'Unable to load applications');}
 }
 
 /* LOAD OPPORTUNITIES FROM MONGODB */
