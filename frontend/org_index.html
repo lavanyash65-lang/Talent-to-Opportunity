@@ -519,11 +519,12 @@ let talents = [
 {id:6,name:"Adarsh P",category:"Music",skills:"Composition, Mixing",rating:4.5,initials:"AP"}
 ];
 
-let applications = [
+const defaultApplications = [
 {id:1,name:"Rohan K",role:"Event Coverage",portfolio:"Video Portfolio",status:"Shortlisted"},
 {id:2,name:"Megha S",role:"Brand Campaign",portfolio:"Design Portfolio",status:"Under Review"},
 {id:3,name:"Adarsh P",role:"Short Film",portfolio:"Music Portfolio",status:"Applied"}
 ];
+let applications = loadLocal("creatup_org_applications", defaultApplications);
 
 let opportunities = [];
 
@@ -679,6 +680,7 @@ const t=talents.find(t=>t.id===id);
 if(!t)return;
 if(!applications.some(a=>a.name===t.name)){
 applications.push({id:Date.now(),name:t.name,role:"Talent Shortlist",portfolio:"Portfolio",status:"Shortlisted"});
+saveLocal("creatup_org_applications",applications);
 }
 renderApplications();
 notify(t.name+" shortlisted!");
@@ -702,10 +704,10 @@ document.getElementById("recentApps").innerHTML=applications.slice(0,3).map(a=>`
 <tr><td>${a.name}</td><td>${a.role}</td><td>${a.status}</td><td><button class="small-btn" onclick="navigate('applications')">View</button></td></tr>`).join("");
 
 document.getElementById("appBadge").textContent=applications.length;
-document.getElementById("totalApplicants").textContent=132+applications.length;
-document.getElementById("analyticsApplicants").textContent=132+applications.length;
-document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length+26;
-document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length+5;
+document.getElementById("totalApplicants").textContent=applications.length;
+document.getElementById("analyticsApplicants").textContent=applications.length;
+document.getElementById("shortCount").textContent=applications.filter(a=>a.status==="Shortlisted").length;
+document.getElementById("hiredCount").textContent=applications.filter(a=>a.status==="Hired").length;
 renderAnalytics();
 }
 
@@ -713,6 +715,7 @@ function changeStatus(id,status){
 const a=applications.find(a=>a.id===id);
 if(a){
 a.status=status;
+saveLocal("creatup_org_applications",applications);
 renderApplications();
 notify(a.name+" marked "+status);
 }
@@ -1079,6 +1082,7 @@ if(t){
 shortlistTalent(t.id);
 }else if(!applications.some(a=>a.name===name)){
 applications.push({id:Date.now(),name,role:"Direct Outreach",portfolio:"Portfolio",status:"Shortlisted"});
+saveLocal("creatup_org_applications",applications);
 renderApplications();
 notify(name+" shortlisted!");
 }else{
@@ -1107,20 +1111,14 @@ if(!rangeEl||!catEl)return;
 
 const range=rangeEl.value;
 const cat=catEl.value;
-const scale=range==="7d"?0.35:range==="90d"?1.8:range==="all"?2.4:1;
-const catFactor=cat?0.42:1;
 
-const baseApps=Math.round((132*scale*catFactor)+applications.length);
-const shortLocal=applications.filter(a=>a.status==="Shortlisted").length;
-const hiredLocal=applications.filter(a=>a.status==="Hired").length;
-const reviewLocal=applications.filter(a=>a.status==="Under Review").length;
-const rejectedLocal=applications.filter(a=>a.status==="Rejected").length;
+const filteredApplications=cat?applications.filter(a=>a.category===cat||a.role===cat):applications;
 
-const totalShort=Math.round(26*scale*catFactor)+shortLocal;
-const totalHired=Math.round(5*scale*catFactor)+hiredLocal;
-const totalReview=Math.round(44*scale*catFactor)+reviewLocal;
-const totalRejected=Math.round(14*scale*catFactor)+rejectedLocal;
-const totalApplied=Math.max(baseApps,totalShort+totalHired+totalReview+totalRejected);
+const totalApplied=filteredApplications.length;
+const totalShort=filteredApplications.filter(a=>a.status==="Shortlisted").length;
+const totalHired=filteredApplications.filter(a=>a.status==="Hired").length;
+const totalReview=filteredApplications.filter(a=>a.status==="Under Review").length;
+const totalRejected=filteredApplications.filter(a=>a.status==="Rejected").length;
 
 const shortRate=totalApplied?Math.round((totalShort/totalApplied)*100):0;
 const hireRate=totalApplied?Math.round((totalHired/totalApplied)*100):0;
@@ -1164,7 +1162,7 @@ const baseCategories=[
 
 const catCounts=baseCategories.map(item=>{
 const oppBoost=opportunities.filter(o=>o.category===item.name).length*8;
-const val=Math.round((item.weight+oppBoost)*scale);
+const val=applications.filter(a=>a.category===item.name||a.role===item.name).length+oppBoost;
 return {name:item.name,val};
 }).filter(c=>!cat||c.name===cat);
 
